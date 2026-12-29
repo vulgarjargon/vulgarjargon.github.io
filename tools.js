@@ -1,6 +1,27 @@
 // One entry per card. Keep restricted destinations outside this directory.
 const toolCatalog = [
   {
+    id:'shaderfreak', name:'Shader Freak', locked:true,
+    description:'Stack shaders on text, shapes and images to build layered graphics in your browser.',
+    actions:[['Launch Shader Freak','shaderfreak']],
+    notes:[['Getting started','Drop an image onto the canvas. Right-click its layer and choose Add shader. Adjust the effect, then stack another shader on the same layer. Requires WebGL 2.']]
+  },
+  {
+    id:'effector', name:'Effector', locked:true,
+    description:'Chain 18 audio effects, from filters and distortion to granular delay and buffer shuffling.',
+    actions:[['Download VST3 · Windows x64','effector']],
+    notes:[['Install','Close your DAW. Extract the ZIP and copy the entire Effector.vst3 folder into C:\\Program Files\\Common Files\\VST3. Reopen your DAW and rescan plug-ins.']]
+  },
+  {
+    id:'dm3', name:'DM3',
+    description:'Turn images into a looping flight through a 3D corridor and export a vertical MP4.',
+    actions:[['Launch DM3','../toys/dm3.html','public']],
+    notes:[
+      ['Build a loop','Add one image or a sequence, then adjust the tunnel speed, rotation and depth. Choose Tunnel zoom or Fly toward a column before exporting.'],
+      ['Export MP4','Use Chrome or Edge with hardware acceleration and WebCodecs support. Save loop renders a 1080 × 1920 video in your browser.']
+    ]
+  },
+  {
     id:'spectral-donor', name:'spectral_donor',
     description:'Give one sound the tone of another while keeping its rhythm and attack.',
     actions:[['Download v0.3 · Windows x64','spectral-donor.zip']],
@@ -129,7 +150,19 @@ function showTools(slug, ownerFiles=null) {
       tier.textContent='Full Acess'
       link.append(tier)
     }
-    if(item.id==='spectral-donor') {
+    if(item.id==='dm3') {
+      link.href=base+key
+      link.target='_blank'
+      link.rel='noopener'
+    } else if(key==='shaderfreak' || key==='effector') {
+      if(!authOrigin || local || owner) {
+        const notice=document.createElement('p')
+        notice.textContent='Patreon access is currently unavailable.'
+        list.append(notice)
+        continue
+      }
+      link.href=authOrigin+'/'+key
+    } else if(item.id==='spectral-donor') {
       link.href=base+key
       link.download='spectral_donor-0.3.0-windows-x64.zip'
       // Older running instances of preview.mjs do not serve ZIP files.

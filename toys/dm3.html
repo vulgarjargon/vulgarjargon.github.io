@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Бесшовный 3D-коридор с анимацией цвета и высоты.">
+  <meta name="description" content="A seamless 3D corridor with animated color and depth.">
   <meta name="theme-color" content="#101014">
-  <title>DM3 — 3D-коридор</title>
+  <title>DM3 — 3D corridor</title>
   <style>
 :root {
   color-scheme: dark;
@@ -115,123 +115,124 @@ input[type=range], input[type=checkbox] { accent-color: #cbb9ff; margin: 0; }
   .viewer-head { padding-inline: 9px; gap: 6px; }
   .viewer-head .switch button { padding-inline: 5px; }
 }
+
 </style>
-  
-  
-  
+
+
+
 </head>
 <body>
   <main class="workspace">
-    <section id="viewer" class="viewer" aria-label="Предпросмотр">
+    <section id="viewer" class="viewer" aria-label="Preview">
       <div class="viewer-head">
-        <span id="filename" class="filename">Серый коридор</span>
+        <span id="filename" class="filename">Gray corridor</span>
         <div class="viewer-actions">
-          <div class="switch" aria-label="Режим просмотра">
-            <button type="button" data-view="0" aria-pressed="true">Анимация</button>
-            <button type="button" data-view="1" aria-pressed="false">Рельеф</button>
-            <button type="button" data-view="2" aria-pressed="false">Оригинал</button>
+          <div class="switch" aria-label="View mode">
+            <button type="button" data-view="0" aria-pressed="true">Animation</button>
+            <button type="button" data-view="1" aria-pressed="false">Depth</button>
+            <button type="button" data-view="2" aria-pressed="false">Original</button>
           </div>
-          <button type="button" id="fullscreen" aria-pressed="false" aria-label="Полноэкранный режим"
-            title="Полноэкранный режим">⛶</button>
+          <button type="button" id="fullscreen" aria-pressed="false" aria-label="Full screen"
+            title="Full screen">⛶</button>
         </div>
       </div>
       <div id="stage" class="stage">
-        <canvas id="preview" aria-label="Предпросмотр анимации"></canvas>
-        <button class="drop" id="drop" type="button" hidden>Перетащите изображение сюда</button>
+        <canvas id="preview" aria-label="Preview"></canvas>
+        <button class="drop" id="drop" type="button" hidden>Drop an image here</button>
       </div>
       <div class="transport">
-        <button type="button" id="play" aria-label="Пауза" title="Пауза"></button>
-        <input id="timeline" type="range" min="0" max="1000" value="0" aria-label="Позиция в цикле">
-        <output id="clock" aria-label="Время воспроизведения">0:00 / 0:04</output>
+        <button type="button" id="play" aria-label="Pause" title="Pause"></button>
+        <input id="timeline" type="range" min="0" max="1000" value="0" aria-label="Loop position">
+        <output id="clock" aria-label="Playback time">0:00 / 0:04</output>
       </div>
     </section>
-    <aside class="settings" aria-label="Настройки">
+    <aside class="settings" aria-label="Settings">
       <section>
-        <h1>DM3 · 3D-коридор</h1>
+        <h1>DM3 · 3D corridor</h1>
         <input id="file" type="file" accept="image/*" multiple hidden>
-        <button type="button" class="upload" id="upload"><span aria-hidden="true">+</span> Добавить изображения</button>
-        <button type="button" class="clipboard" id="clipboard">Вставить из буфера <kbd id="shortcut">Ctrl V</kbd></button>
-        <ol id="sequence" class="sequence" aria-label="Порядок изображений" hidden></ol>
+        <button type="button" class="upload" id="upload"><span aria-hidden="true">+</span> Add images</button>
+        <button type="button" class="clipboard" id="clipboard">Paste from clipboard <kbd id="shortcut">Ctrl V</kbd></button>
+        <ol id="sequence" class="sequence" aria-label="Image order" hidden></ol>
       </section>
       <section>
-        <h2>Движение</h2>
-        <button type="button" id="classic-motion" aria-pressed="false">Движение по умолчанию</button>
-        <label class="check"><input type="checkbox" id="animate-surface" checked> Зум цвета и высоты</label>
-        <div class="param"><label for="zoom-speed">Скорость зума туннеля</label><output id="zoom-speed-value">1×</output>
+        <h2>Motion</h2>
+        <button type="button" id="classic-motion" aria-pressed="false">Reset motion</button>
+        <label class="check"><input type="checkbox" id="animate-surface" checked> Zoom color and depth</label>
+        <div class="param"><label for="zoom-speed">Tunnel zoom speed</label><output id="zoom-speed-value">1×</output>
           <input type="range" id="zoom-speed" min="0" max="300" step="5" value="100">
         </div>
-        <div class="param"><label for="seconds">Длительность шага</label><output id="seconds-value">4 с</output>
+        <div class="param"><label for="seconds">Step duration</label><output id="seconds-value">4 s</output>
           <input type="range" id="seconds" min="2" max="12" step="0.5" value="4">
         </div>
-        <div class="param"><label for="rotation">Вращение рисунка</label><output id="rotation-value">0°/с</output>
+        <div class="param"><label for="rotation">Pattern rotation</label><output id="rotation-value">0°/s</output>
           <input type="range" id="rotation" min="-180" max="180" step="1" value="0">
         </div>
       </section>
       <details id="geometry-panel">
-        <summary>Камера и геометрия</summary>
-        <label class="select-label" for="pace">Ритм приближения</label>
-        <select id="pace"><option value="0">Равномерно</option><option value="1">Мягкое ускорение</option><option value="2">Два импульса</option></select>
-        <div class="param"><label for="ratio">Масштаб вложения</label><output id="ratio-value">39%</output>
+        <summary>Camera and geometry</summary>
+        <label class="select-label" for="pace">Zoom rhythm</label>
+        <select id="pace"><option value="0">Steady</option><option value="1">Ease in</option><option value="2">Two pulses</option></select>
+        <div class="param"><label for="ratio">Nesting scale</label><output id="ratio-value">39%</output>
           <input type="range" id="ratio" min="25" max="54" value="39">
         </div>
-        <div class="param"><label for="passage">Ширина прохода</label><output id="passage-value">62%</output>
+        <div class="param"><label for="passage">Passage width</label><output id="passage-value">62%</output>
           <input type="range" id="passage" min="0" max="100" value="62">
         </div>
-        <div class="param"><label for="strength">Высота рельефа</label><output id="strength-value">69%</output>
+        <div class="param"><label for="strength">Relief height</label><output id="strength-value">69%</output>
           <input type="range" id="strength" min="0" max="100" value="69">
         </div>
-        <div class="param"><label for="vault-relief">Звёздчатый свод</label><output id="vault-relief-value">75%</output>
+        <div class="param"><label for="vault-relief">Star vault</label><output id="vault-relief-value">75%</output>
           <input type="range" id="vault-relief" min="0" max="100" value="75">
         </div>
       </details>
       <details id="motion-panel">
-        <summary>Движение поверхностей</summary>
-        <div class="param"><label for="floor-speed">Пол · вперёд</label><output id="floor-speed-value">2×</output>
+        <summary>Surface motion</summary>
+        <div class="param"><label for="floor-speed">Floor · forward</label><output id="floor-speed-value">2×</output>
           <input type="range" id="floor-speed" min="0" max="4" step="1" value="2">
         </div>
-        <div class="param"><label for="column-speed">Колонны · по окружности</label><output id="column-speed-value">1×</output>
+        <div class="param"><label for="column-speed">Columns · orbit</label><output id="column-speed-value">1×</output>
           <input type="range" id="column-speed" min="0" max="4" step="1" value="1">
         </div>
-        <div class="param"><label for="vault-speed">Свод · зум</label><output id="vault-speed-value">3×</output>
+        <div class="param"><label for="vault-speed">Vault · zoom</label><output id="vault-speed-value">3×</output>
           <input type="range" id="vault-speed" min="0" max="4" step="1" value="3">
         </div>
       </details>
       <details id="composition-panel">
-        <summary>Композиция туннелей</summary>
-        <label class="select-label" for="tunnel-count">Количество туннелей</label>
+        <summary>Tunnel layout</summary>
+        <label class="select-label" for="tunnel-count">Tunnel count</label>
         <select id="tunnel-count"><option value="2">2</option><option value="3" selected>3</option><option value="5">5</option></select>
-        <div class="param"><label for="tunnel-angle">Угол крайних туннелей</label><output id="tunnel-angle-value">37°</output>
+        <div class="param"><label for="tunnel-angle">Outer tunnel angle</label><output id="tunnel-angle-value">37°</output>
           <input type="range" id="tunnel-angle" min="20" max="52" value="37">
         </div>
       </details>
       <details id="depth-panel">
-        <summary>Глубина и морфинг</summary>
-        <div class="param"><label for="smooth">Сглаживание</label><output id="smooth-value">35%</output>
+        <summary>Depth and morphing</summary>
+        <div class="param"><label for="smooth">Smoothing</label><output id="smooth-value">35%</output>
           <input type="range" id="smooth" min="0" max="100" value="35">
         </div>
-        <label class="check"><input type="checkbox" id="invert"> Инвертировать глубину</label>
-        <div class="param"><label for="morph">Деформация при морфинге</label><output id="morph-value">100%</output>
+        <label class="check"><input type="checkbox" id="invert"> Invert depth</label>
+        <div class="param"><label for="morph">Morph distortion</label><output id="morph-value">100%</output>
           <input type="range" id="morph" min="0" max="100" value="100">
         </div>
-        <label class="select-label" for="fit">Подгонка изображений</label>
-          <select id="fit"><option value="cover">Обрезать по центру</option><option value="stretch">Растянуть до краёв</option></select>
+        <label class="select-label" for="fit">Image fit</label>
+          <select id="fit"><option value="cover">Center crop</option><option value="stretch">Stretch to edges</option></select>
       </details>
       <details id="light-panel">
-        <summary>Свет и качество</summary>
-        <label class="select-label" for="material">Материал</label>
+        <summary>Lighting and quality</summary>
+        <label class="select-label" for="material">Material</label>
         <select id="material">
-          <option value="0">Матовый</option>
-          <option value="1">Керамика</option>
-          <option value="2">Хром</option>
-          <option value="3">Стекло</option>
+          <option value="0">Matte</option>
+          <option value="1">Ceramic</option>
+          <option value="2">Chrome</option>
+          <option value="3">Glass</option>
         </select>
-        <div class="param"><label for="glow">Свечение поверхностей</label><output id="glow-value">46%</output>
+        <div class="param"><label for="glow">Surface glow</label><output id="glow-value">46%</output>
           <input type="range" id="glow" min="0" max="100" value="46">
         </div>
-        <div class="param"><label for="light">Боковой свет</label><output id="light-value">76%</output>
+        <div class="param"><label for="light">Side lighting</label><output id="light-value">76%</output>
           <input type="range" id="light" min="0" max="100" value="76">
         </div>
-        <label class="select-label" for="quality">Предпросмотр</label>
+        <label class="select-label" for="quality">Preview</label>
         <select id="quality">
           <option value="0.5">540 × 960</option>
           <option value="0.75" selected>810 × 1440</option>
@@ -239,25 +240,25 @@ input[type=range], input[type=checkbox] { accent-color: #cbb9ff; margin: 0; }
         </select>
       </details>
       <details id="color-panel">
-        <summary>Цветокоррекция</summary>
-        <div class="param"><label for="contrast">Контраст</label><output id="contrast-value">100%</output>
+        <summary>Color correction</summary>
+        <div class="param"><label for="contrast">Contrast</label><output id="contrast-value">100%</output>
           <input type="range" id="contrast" min="0" max="200" value="100">
         </div>
-        <div class="param"><label for="saturation">Насыщенность</label><output id="saturation-value">100%</output>
+        <div class="param"><label for="saturation">Saturation</label><output id="saturation-value">100%</output>
           <input type="range" id="saturation" min="0" max="200" value="100">
         </div>
-        <div class="param"><label for="exposure">Экспозиция</label><output id="exposure-value">0 EV</output>
+        <div class="param"><label for="exposure">Exposure</label><output id="exposure-value">0 EV</output>
           <input type="range" id="exposure" min="-200" max="200" step="5" value="0">
         </div>
       </details>
       <section class="export">
-        <label class="select-label" for="export-mode">Анимация для экспорта</label>
+        <label class="select-label" for="export-mode">Export animation</label>
         <select id="export-mode">
-          <option value="tunnel">Зум туннеля</option>
-          <option value="column" selected>Пролёт к колонне</option>
+          <option value="tunnel">Tunnel zoom</option>
+          <option value="column" selected>Fly toward a column</option>
         </select>
-        <button type="button" class="primary" id="video">Сохранить луп · 1080 × 1920</button>
-        <a class="export-file" id="export-file" download="dm3-loop.mp4" hidden>Скачать готовый MP4</a>
+        <button type="button" class="primary" id="video">Save loop · 1080 × 1920</button>
+        <a class="export-file" id="export-file" download="dm3-loop.mp4" hidden>Download MP4</a>
       </section>
       <p class="status" id="status" role="status" aria-live="polite"></p>
     </aside>
@@ -931,6 +932,7 @@ void main() {
   }
 }
 `;
+
 </script>
 <script>
 const Mp4 = (() => {
@@ -1014,6 +1016,7 @@ const Mp4 = (() => {
 
   return { video };
 })();
+
 </script>
 <script>
 "use strict";
@@ -1031,7 +1034,7 @@ const state = {
 };
 const maxImages = 12;
 const outputWidth = 1080, outputHeight = 1920;
-const videoLabel = "Сохранить луп · 1080 × 1920";
+const videoLabel = "Save loop · 1080 × 1920";
 const speedSettings = ["floor-speed", "column-speed", "vault-speed"];
 const sliderSettings = ["strength", "seconds", "zoom-speed", "smooth", "ratio", "passage", "morph", "light", "glow",
   "tunnel-angle", "vault-relief", "contrast", "saturation", "exposure", ...speedSettings];
@@ -1644,7 +1647,7 @@ const sequenceSteps = () => {
 const duration = () => Number($("seconds").value) * sequenceSteps();
 const defaultZoomPeriod = 4;
 const zoomRate = () => percentage("zoom-speed") / defaultZoomPeriod;
-const formatZoom = (rate) => (rate * defaultZoomPeriod).toLocaleString("ru", { maximumFractionDigits: 3 }) + "×";
+const formatZoom = (rate) => (rate * defaultZoomPeriod).toLocaleString("en", { maximumFractionDigits: 3 }) + "×";
 const wrapCycle = (value) => value - Math.floor(value);
 
 function zoomCurve(progress) {
@@ -1751,7 +1754,7 @@ async function prepareFrames() {
     }
   } catch (error) {
     console.error(error);
-    info("Не удалось подготовить переходы.", true);
+    info("Could not prepare transitions.", true);
   } finally {
     if (current === preparation) {
       state.preparing = false;
@@ -1803,7 +1806,7 @@ function updateFullscreen() {
   if (active) state.windowedView = state.view;
   state.fullscreen = active;
   $("fullscreen").setAttribute("aria-pressed", active);
-  $("fullscreen").title = active ? "Выйти из полноэкранного режима" : "Полноэкранный режим";
+  $("fullscreen").title = active ? "Exit full screen" : "Full screen";
   if (!state.recording) {
     setRenderSize(false);
     setView(active ? 0 : state.windowedView);
@@ -1858,7 +1861,7 @@ function renderList() {
     name.className = "source-name";
     name.textContent = name.title = frame.name;
     item.append(image, name);
-    for (const [label, direction] of [["Выше", -1], ["Ниже", 1], ["Убрать", 0]]) {
+    for (const [label, direction] of [["Move up", -1], ["Move down", 1], ["Remove", 0]]) {
       const button = document.createElement("button");
       button.type = "button";
       button.textContent = label;
@@ -1884,9 +1887,9 @@ function updateRotationLabel() {
   const speed = rotationSpeed();
   const sign = speed > 0 ? "+" : speed < 0 ? "−" : "";
   const formatted = `${sign}${Math.abs(speed)}`;
-  $("rotation-value").value = `${formatted}°/с`;
+  $("rotation-value").value = `${formatted}°/s`;
   $("rotation").setAttribute("aria-valuetext",
-    speed === 0 ? "Вращение выключено" : `${formatted} градусов в секунду`);
+    speed === 0 ? "Rotation off" : `${formatted} degrees per second`);
 }
 
 function updateSliderLabel(key) {
@@ -1896,10 +1899,10 @@ function updateSliderLabel(key) {
   }
   if (key === "exposure") {
     const value = percentage(key);
-    $("exposure-value").value = value.toLocaleString("ru", { maximumFractionDigits: 2, signDisplay: "exceptZero" }) + " EV";
+    $("exposure-value").value = value.toLocaleString("en", { maximumFractionDigits: 2, signDisplay: "exceptZero" }) + " EV";
     return;
   }
-  const unit = key === "seconds" ? " с" : key === "tunnel-angle" ? "°" : speedSettings.includes(key) ? "×" : "%";
+  const unit = key === "seconds" ? " s" : key === "tunnel-angle" ? "°" : speedSettings.includes(key) ? "×" : "%";
   $(`${key}-value`).value = $(key).value.replace(".", ",") + unit;
 }
 
@@ -2042,7 +2045,7 @@ function setView(view) {
 function setPlaying(playing) {
   state.playing = playing;
   $("play").classList.toggle("paused", !playing);
-  $("play").title = playing ? "Пауза" : "Воспроизвести";
+  $("play").title = playing ? "Pause" : "Play";
   $("play").setAttribute("aria-label", $("play").title);
 }
 
@@ -2053,17 +2056,17 @@ function openImages(blobs, fallbackName) {
     if (!items.length || state.recording) return;
     const capacity = maxImages - state.frames.length;
     if (!capacity) {
-      info(`В цепочке может быть до ${maxImages} изображений.`, true);
+      info(`The sequence can contain up to ${maxImages} images.`, true);
       return;
     }
-    info("Вычисляю глубину…");
+    info("Calculating depth…");
     let failed = 0;
     const incoming = [];
     for (const blob of items.slice(0, capacity)) {
       try {
         const image = await createImageBitmap(blob);
         try {
-          incoming.push(makeFrame(image, fallbackName || blob.name || "Изображение"));
+          incoming.push(makeFrame(image, fallbackName || blob.name || "Image"));
         } finally {
           image.close();
         }
@@ -2078,12 +2081,12 @@ function openImages(blobs, fallbackName) {
       await setupSequence();
       setView(0);
     }
-    if (failed) info(`Не удалось открыть ${failed} из выбранных файлов.`, true);
-    else if (items.length > capacity) info(`В цепочке может быть до ${maxImages} изображений.`);
+    if (failed) info(`Could not open ${failed} of the selected files.`, true);
+    else if (items.length > capacity) info(`The sequence can contain up to ${maxImages} images.`);
     else info();
   }).catch((error) => {
     console.error(error);
-    info("Не удалось добавить изображения.", true);
+    info("Could not add images.", true);
   });
   return pendingUploads;
 }
@@ -2098,10 +2101,10 @@ async function readClipboard() {
       const type = entry.types.find((value) => value.startsWith("image/"));
       if (type) images.push(await entry.getType(type));
     }
-    if (images.length) await openImages(images, "Из буфера");
-    else info("В буфере нет изображения.", true);
+    if (images.length) await openImages(images, "Clipboard");
+    else info("No image on the clipboard.", true);
   } catch {
-    info(`Нажмите ${$("shortcut").textContent}, чтобы вставить изображение.`);
+    info(`Press ${$("shortcut").textContent} to paste an image.`);
   }
 }
 
@@ -2124,7 +2127,7 @@ async function chooseVideoFile(name) {
     return await window.showSaveFilePicker({
       suggestedName: name,
       startIn: "desktop",
-      types: [{ description: "Видео MP4", accept: { "video/mp4": [".mp4"] } }],
+      types: [{ description: "MP4 video", accept: { "video/mp4": [".mp4"] } }],
     });
   } catch (error) {
     if (error.name !== "AbortError") console.warn("The save dialog was unavailable", error);
@@ -2164,7 +2167,7 @@ async function downloadVideo() {
   }
   if (state.preparing) return;
   if (typeof VideoEncoder === "undefined" || typeof VideoFrame === "undefined") {
-    info("Для покадрового экспорта MP4 откройте DM3 в Chrome или Edge с поддержкой WebCodecs.", true);
+    info("For frame-by-frame MP4 export, open DM3 in Chrome or Edge with WebCodecs support.", true);
     return;
   }
   const savedPhase = state.phase, savedZoomPhase = state.zoomPhase, savedView = state.view, savedAngle = state.angle;
@@ -2174,13 +2177,13 @@ async function downloadVideo() {
   const { seconds, zoom, rotation } = exportTiming(
     Number($("seconds").value), state.frames.length, requestedZoom, requestedRotation
   );
-  const length = seconds.toLocaleString("ru", { maximumFractionDigits: 3 }) + " с";
+  const length = seconds.toLocaleString("en", { maximumFractionDigits: 3 }) + " s";
   const adjustments = [];
-  if (Math.abs(zoom - requestedZoom) > 0.000001) adjustments.push(`зум ${formatZoom(zoom)}`);
+  if (Math.abs(zoom - requestedZoom) > 0.000001) adjustments.push(`zoom ${formatZoom(zoom)}`);
   if (Math.abs(rotation - requestedRotation) > 0.000001) {
-    adjustments.push(`вращение ${rotation.toLocaleString("ru", { maximumFractionDigits: 2 })}°/с`);
+    adjustments.push(`rotation ${rotation.toLocaleString("en", { maximumFractionDigits: 2 })}°/s`);
   }
-  const durationSummary = `Один цикл · ${length}${adjustments.length ? ` · ${adjustments.join(", ")}` : ""}`;
+  const durationSummary = `One loop · ${length}${adjustments.length ? ` · ${adjustments.join(", ")}` : ""}`;
   const name = "dm3-loop.mp4";
   const video = $("video");
   const controls = [...document.querySelectorAll("button:not(#video), input, select")];
@@ -2189,7 +2192,7 @@ async function downloadVideo() {
   let cancelled = false;
   state.recording = true;
   cancelRecording = () => { cancelled = true; };
-  video.textContent = "Отменить рендер";
+  video.textContent = "Cancel render";
   controls.forEach((element) => { element.disabled = true; });
   info(durationSummary);
   try {
@@ -2198,7 +2201,7 @@ async function downloadVideo() {
     const config = await videoEncoderConfig();
     if (cancelled) return;
     const fps = config.framerate, frameCount = Math.round(seconds * fps);
-    const loopSummary = `${durationSummary} · ${fps} кадр/с`;
+    const loopSummary = `${durationSummary} · ${fps} fps`;
     state.columnTour = exportMode === "column" ? [zoomCurve(savedZoomPhase), 0, 0] : null;
     setRenderSize(true);
     setView(0);
@@ -2256,7 +2259,7 @@ async function downloadVideo() {
       }
       if (index % 4 === 0 || encoder.encodeQueueSize > 4) {
         if (encoder.encodeQueueSize > 4) await encoder.flush();
-        info(`Рендер · ${index + 1} из ${frameCount} кадров · ${loopSummary}`);
+        info(`Rendering · ${index + 1} of ${frameCount} frames · ${loopSummary}`);
         await new Promise((resume) => setTimeout(resume, 0));
       }
     }
@@ -2281,25 +2284,25 @@ async function downloadVideo() {
           await stream.write(blob);
           await stream.close();
           stream = null;
-          info(`Сохранено · ${file.name} · ${loopSummary}`);
+          info(`Saved · ${file.name} · ${loopSummary}`);
         } catch (error) {
           console.warn("Unable to save to the selected file", error);
-          info(`Не удалось записать файл в выбранную папку. MP4 готов к скачиванию. ${loopSummary}`, true);
+          info(`Could not write to this folder. Your MP4 is ready to download. ${loopSummary}`, true);
         }
       } else {
-        info(`MP4 готов к скачиванию · ${loopSummary}`);
+        info(`MP4 ready to download · ${loopSummary}`);
       }
     }
   } catch (error) {
     if (error.name === "AbortError") cancelled = true;
     else {
       console.error(error);
-      info("Не удалось экспортировать H.264. Попробуйте Chrome или Edge с аппаратным ускорением.", true);
+      info("H.264 export failed. Try Chrome or Edge with hardware acceleration.", true);
     }
   } finally {
     if (encoder && encoder.state !== "closed") encoder.close();
     if (stream) await stream.abort().catch(() => {});
-    if (cancelled) info("Запись отменена.");
+    if (cancelled) info("Export cancelled.");
     controls.forEach((element, index) => { element.disabled = disabled[index]; });
     state.recording = false;
     cancelRecording = null;
@@ -2328,7 +2331,7 @@ function bindControls() {
       .map((item) => item.getAsFile()).filter(Boolean);
     if (files.length) {
       event.preventDefault();
-      openImages(files, "Из буфера");
+      openImages(files, "Clipboard");
     }
   });
   window.addEventListener("dragover", (event) => {
@@ -2420,7 +2423,7 @@ function bindControls() {
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
     setPlaying(false);
-    info("Графический контекст прерван. Обновите страницу, чтобы продолжить.", true);
+    info("Graphics context lost. Reload to continue.", true);
   });
 }
 
@@ -2442,13 +2445,14 @@ try {
   const context = gray.getContext("2d");
   context.fillStyle = "#878787";
   context.fillRect(0, 0, 32, 32);
-  state.demo = makeFrame(gray, "Серый коридор");
+  state.demo = makeFrame(gray, "Gray corridor");
   setupSequence();
   requestAnimationFrame(tick);
 } catch (error) {
   console.error(error);
-  info("Не удалось запустить WebGL. Откройте сайт в браузере с аппаратным ускорением.", true);
+  info("WebGL could not start. Enable hardware acceleration in your browser.", true);
 }
+
 </script>
 </body>
 </html>
