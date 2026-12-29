@@ -79,7 +79,9 @@ body::before,header::before {
   background:
     linear-gradient(90deg,#09060638,transparent 18% 82%,#09060638),
     linear-gradient(#1513134d,#151212a6 36%,#0d0b0bd9),
+    url("assets/condensation.webp") center top / 1350px 1125px repeat,
     url("assets/glass.webp") center 19% / cover no-repeat;
+  background-blend-mode:normal,normal,overlay,normal;
 }
 header::before {
   mask-image:linear-gradient(#000 calc(var(--head) * .77),transparent var(--head));
@@ -193,7 +195,11 @@ body {overflow-anchor:none}
 }
 #feature .dragging {cursor:grabbing}
 @media (min-width:741px), (orientation:landscape) {
-  body:has(#gallery:not([hidden])) {overflow:hidden}
+  /* Artwork can move into the margins on either side of the page. */
+  html:has(#gallery:not([hidden])) {overflow:hidden}
+  body:has(#gallery:not([hidden])) header::before {display:none}
+  #feature {perspective:max(1500px,250dvh)}
+  #feature > img {max-height:96%}
 }
 @media (prefers-reduced-motion:no-preference) {
   #feature > :is(img,.cd) {

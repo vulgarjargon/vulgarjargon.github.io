@@ -102,6 +102,13 @@ function resetArt() {
   featured.style.transformOrigin = ''
 }
 
+let artViewportWidth = window.innerWidth
+window.addEventListener('resize', () => {
+  if (window.innerWidth === artViewportWidth) return
+  artViewportWidth = window.innerWidth
+  if (artZoom !== 1 || artX || artY) resetArt()
+})
+
 featured.draggable = false
 feature.onpointerdown = e => {
   if (e.target !== featured) return
