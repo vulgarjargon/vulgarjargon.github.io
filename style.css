@@ -1,6 +1,6 @@
 * {box-sizing:border-box}
-:root {color-scheme:dark; --edge:clamp(24px,3.6cqw,80px); --bottom:clamp(26px,5.4vh,86px); --bg:#000; --ink:#ff746b}
-body {background:#302e2c; color:#f5f5f5; margin:0; font:15px Arial,Helvetica,sans-serif; min-height:100dvh}
+:root {color-scheme:light; --edge:clamp(24px,3.6cqw,80px); --bottom:clamp(26px,5.4vh,86px); --bg:#000; --ink:#a32019}
+body {background:#fff; color:#201d1a; margin:0; font:15px Arial,Helvetica,sans-serif; min-height:100dvh}
 a,button {color:inherit; text-decoration:none; font:inherit; border:0; background:none; padding:0; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation}
 button,a,nav,header,h1 {display:flex;align-items:center}
 button,a {justify-content:center;transition:opacity .18s, background .18s,border-color .18s}
@@ -50,11 +50,10 @@ figcaption a {color:var(--ink);gap:5px}
 figcaption svg {width:15px;height:15px}
 .reading {margin:4cqw auto 0; padding:0 22px 10vh; max-width:730px; font:clamp(20px,1.65cqw,26px)/1.45 "Times New Roman",Times,serif}
 .reading a {display:inline;color:var(--ink)}
-.reading a:hover {color:white;opacity:1}
-.reading p {font:inherit;color:#e5e5e5;margin:0 0 1em}
+.reading a:hover {color:#111;opacity:1}
+.reading p {font:inherit;color:#333;margin:0 0 1em}
 #contacts {
   width:min(88cqw,720px);margin:clamp(35px,8vh,110px) auto 0;padding-bottom:8vh;
-  text-shadow:0 2px 6px #0009;
 }
 #contacts h2 {
   display:flex;align-items:center;justify-content:center;gap:10px;
@@ -62,19 +61,19 @@ figcaption svg {width:15px;height:15px}
 }
 #contacts h2 svg {width:18px;height:18px}
 #contacts .email {
-  width:fit-content;margin:12px auto clamp(36px,7vh,84px);color:#ffa099;
+  width:fit-content;margin:12px auto clamp(36px,7vh,84px);color:var(--ink);
   font:clamp(24px,9.8cqw,78px)/1.12 "Times New Roman",serif;letter-spacing:-.045em;
 }
 #contacts .profiles {display:grid;grid-template-columns:1fr 1fr;column-gap:8%}
 #contacts .profiles a {
   justify-content:flex-start;gap:16px;min-height:clamp(58px,8vh,80px);
-  border-top:1px solid #ffffff45;font-size:20px;
+  border-top:1px solid #00000030;font-size:20px;
 }
-#contacts .profiles a:nth-last-child(-n+2) {border-bottom:1px solid #ffffff45}
+#contacts .profiles a:nth-last-child(-n+2) {border-bottom:1px solid #00000030}
 #contacts svg {stroke-linejoin:round;stroke-linecap:round}
-#contacts .profiles svg:last-child {margin-left:auto;color:#ffa099;width:17px;height:17px}
-#contacts .profiles a:is(:hover,:focus-visible) {color:#ffa099;opacity:1}
-#contacts .email:is(:hover,:focus-visible) {color:white;opacity:1}
+#contacts .profiles svg:last-child {margin-left:auto;color:var(--ink);width:17px;height:17px}
+#contacts .profiles a:is(:hover,:focus-visible) {color:var(--ink);opacity:1}
+#contacts .email:is(:hover,:focus-visible) {color:#111;opacity:1}
 @media(max-width:600px) {
   #contacts {margin-top:4vh}
   #contacts .profiles {grid-template-columns:1fr}
@@ -95,43 +94,15 @@ figcaption svg {width:15px;height:15px}
 }
 
 :root {
-  --glass:url("assets/relief-1280.webp");
   --page:1520px;
   --gap:max(9px,1.12cqw);
   --head:10.2cqw;
 }
-/* Account for both dimensions when cover crops the wide image. */
-@media (width > 1280px), (height > 720px), (resolution >= 1.5dppx) {
-  :root {--glass:url("assets/relief-1920.webp")}
-}
-@media (width > 1920px), (height > 1080px), (resolution >= 1.5dppx) and (width > 960px) {
-  :root {--glass:url("assets/relief-2560.webp")}
-}
-@media (width > 2560px), (height > 1440px), (resolution >= 2dppx) and (width > 1280px) {
-  :root {--glass:url("assets/relief-3840.webp")}
-}
-@media (orientation:portrait) {
-  :root {--glass:url("assets/relief-640.webp")}
-  @media (height > 854px), (resolution >= 1.5dppx) {
-    :root {--glass:url("assets/relief-960.webp")}
-  }
-  @media (height > 1280px), (resolution >= 2dppx) and (height > 640px) {
-    :root {--glass:url("assets/relief-1440.webp")}
-  }
-}
 body {isolation:isolate;position:relative;container-type:inline-size;max-width:var(--page);margin-inline:auto}
-/* One fixed glass surface, including behind the pinned navigation. */
-body::before,header::before {
-  content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
-  background:
-    linear-gradient(90deg,#09060638,transparent 18% 82%,#09060638),
-    linear-gradient(#15131340,#15121299 36%,#0d0b0bbd),
-    var(--glass) center / cover no-repeat;
-}
 header::before {
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:#fff;
   mask-image:linear-gradient(#000 calc(var(--head) * .77),transparent var(--head));
 }
-.reading {--ink:#ffa099;text-shadow:0 1px 4px #0009}
 header {
   display:block;position:sticky;top:0;z-index:10;height:var(--head);
   user-select:none;
@@ -314,7 +285,7 @@ body {overflow-anchor:none}
 #feature .heraldry {width:min(100%,calc((var(--room) - 68px)*1.47));flex:none}
 #cd-player {
   display:flex;align-items:center;gap:12px;width:min(90%,440px);height:40px;flex:none;
-  color:#eee;font:12px Arial,sans-serif;text-shadow:0 1px 3px #000;position:relative;
+  color:#333;font:12px Arial,sans-serif;position:relative;
 }
 #cd-player span {font-weight:600;letter-spacing:.04em}
 #cd-player time {font-variant-numeric:tabular-nums}
@@ -395,20 +366,20 @@ body {overflow-anchor:none}
 #tool-page #tool-actions {margin:24px 0}
 #tool-page #tool-actions :is(a,button,summary) {
   display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;
-  border-top:1px solid #ffffff50;padding:14px 0;cursor:pointer;color:white;gap:10px;
+  border-top:1px solid #00000030;padding:14px 0;cursor:pointer;color:#111;gap:10px;
 }
-#tool-actions span {font:12px monospace;color:#ffd3c7;white-space:nowrap}
+#tool-actions span {font:12px monospace;color:var(--ink);white-space:nowrap}
 #tool-actions summary::after {content:'+'}
 #tool-actions details[open] summary::after {content:'−'}
-#tool-actions details p {padding-bottom:18px;color:#ddd;overflow-wrap:anywhere}
-#tool-actions summary:hover {color:#ffa099}
+#tool-actions details p {padding-bottom:18px;color:#333;overflow-wrap:anywhere}
+#tool-actions summary:hover {color:var(--ink)}
 @media(min-width:741px) and (max-width:1030px) {
   #toys {grid-template-columns:repeat(2,minmax(0,1fr))}
   #tool-page {grid-template-columns:1fr 1fr}
 }
-#tool-page a {width:fit-content;color:#dedad4}
+#tool-page a {width:fit-content;color:#333}
 #tool-name {overflow-wrap:anywhere;font:normal clamp(30px,3.6cqw,52px)/1 'Times New Roman',serif;margin:24px 0 12px}
-#tool-description {font-size:clamp(16px,1.3cqw,20px);color:#e8e4dd}
+#tool-description {font-size:clamp(16px,1.3cqw,20px);color:#333}
 
 @media(max-width:740px) {
   #tool-visual {position:static}
