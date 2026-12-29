@@ -69,6 +69,7 @@ const toolCatalog = [
   }
 ]
 
+const memberApps = new Set(['shaderfreak','effector','spine','zum','pseazy'])
 function showTools(slug, ownerFiles=null) {
   const tools=document.getElementById('toys')
   const page=document.getElementById('tool-page')
@@ -107,7 +108,7 @@ function showTools(slug, ownerFiles=null) {
     } else img.src=original
     img.alt=''
     img.classList.add('sample-art')
-    if(!t.locked || owner) return img
+    if(!t.locked || owner || (authOrigin && memberApps.has(t.id))) return img
     const wrap=document.createElement('div')
     wrap.className='member-preview'
     const sign=document.createElement('strong')
@@ -154,14 +155,24 @@ function showTools(slug, ownerFiles=null) {
       link.href=base+key
       link.target='_blank'
       link.rel='noopener'
-    } else if(key==='shaderfreak' || key==='effector') {
-      if(!authOrigin || local || owner) {
+    } else if(memberApps.has(item.id) && (!owner || !owner[key])) {
+      if(owner || !authOrigin || local) {
         const notice=document.createElement('p')
         notice.textContent='Patreon access is currently unavailable.'
         list.append(notice)
         continue
       }
       link.href=authOrigin+'/'+key
+      const badge=document.createElement('span')
+      badge.textContent='Patreon'
+      link.append(badge)
+      if(['shaderfreak','spine','zum'].includes(key)){
+        const launch=document.createElement('a')
+        launch.href=link.href
+        launch.setAttribute('aria-label',label)
+        launch.append(visual.firstElementChild)
+        visual.append(launch)
+      }
     } else if(item.id==='spectral-donor') {
       link.href=base+key
       link.download='spectral_donor-0.3.0-windows-x64.zip'
