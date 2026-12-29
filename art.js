@@ -1,6 +1,8 @@
 // Instagram post ID, publication date and image description.
 const artworks = [
   ["DeZNtS2GIVa","2026-10-12","Red spiked figure with a glowing halo"],
+  ["record-01",null,"Track 01 on vinyl with a red halo sleeve"],
+  ["record-02",null,"Track 02 on vinyl with a silver eye sleeve"],
   ["Dg2Pz62CZ4t","2026-12-12","An eye set inside a sculpted metal shield"],
   ["DW81-yeGO9B","2026-04-10","Ornate black vehicle in a concrete garage"],
   ["DguvAr5mBMN","2026-12-09","Crimson figure with a luminous spine"],

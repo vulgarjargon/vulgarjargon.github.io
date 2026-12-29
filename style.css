@@ -220,17 +220,24 @@ body {overflow-anchor:none}
   }
 }
 #upcoming {
-  display:grid;grid-template-columns:repeat(7,minmax(0,1fr));
+  display:grid;grid-template-columns:repeat(8,minmax(0,1fr));
   gap:clamp(6px,.65cqw,14px);
 }
 #upcoming button {display:block;aspect-ratio:3/4;min-width:0}
 #upcoming img {display:block;width:100%;height:100%;object-fit:contain;box-shadow:0 3px 10px #0004}
+#upcoming button:has(img[src*="/record-"]) {
+  grid-column:span 3;grid-row:span 2;
+  align-self:center;aspect-ratio:43/26;
+}
+#upcoming img[src*="/record-"] {box-shadow:none;filter:drop-shadow(1px 3px 3px #0009)}
+#feature img[src*="/record-"] {width:100%}
 #upcoming button[aria-current] {outline:1px solid #ff2020;outline-offset:2px}
 #upcoming button:hover {opacity:1;filter:brightness(1.16)}
 @media(max-width:740px) and (orientation:portrait) {
   #gallery {grid-template-columns:100%;gap:18px}
   #feature {height:min(115cqw,54dvh)}
-  #upcoming {grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+  #upcoming {grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+  #upcoming button:has(img[src*="/record-"]) {order:-1;grid-row:auto}
 }
 
 
