@@ -74,7 +74,7 @@ article[hidden] + article {margin-top:0}
 
 /* The condensation stays fixed while the work scrolls past the glass. */
 :root {
-  --page:1800px;
+  --page:1520px;
   --gap:max(9px,1.12cqw);
   --head:10.2cqw;
 }
@@ -104,7 +104,7 @@ body:has(#gallery:not([hidden]))::after {opacity:.26}
   --fade:linear-gradient(#000 52%,transparent);
   mask-image:var(--fade);
 }
-@media (min-width:1801px) {
+@media (min-width:1521px) {
   /* Keep the blade tips solid and soften the glass below them. */
   .reference {
     mask-image:var(--fade),
