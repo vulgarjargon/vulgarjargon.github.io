@@ -290,7 +290,8 @@ function populateFeed() {
 function route() {
   if (window.scrollY) window.scrollTo({top:0,left:0,behavior:'instant'})
   const [path, slug] = location.hash.slice(1).split('/')
-  const section = path || 'home'
+  if (path === 'shop') history.replaceState(null, '', '#home')
+  const section = path === 'shop' ? 'home' : path || 'home'
   for (const link of document.querySelectorAll('.plate a')) {
     if (link.hash === '#' + section) link.setAttribute('aria-current','page')
     else link.removeAttribute('aria-current')
@@ -305,7 +306,6 @@ function route() {
   }
   $('essays').hidden = section !== 'writings'
   $('contacts').hidden = section !== 'contact'
-  $('shop').hidden = section !== 'shop'
   $('toys').hidden = $('tool-page').hidden = true
   if (!gallery.hidden) {
     const index = artworks.findIndex(([id]) => id === slug)

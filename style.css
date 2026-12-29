@@ -106,9 +106,13 @@ nav a {top:24%;height:51%}
 nav a[href="#art"] {left:17.45%;width:8.4%}
 nav a[href="#tools"] {left:25.85%;width:11.9%}
 nav a[href="#writings"] {left:37.75%;width:17%}
-nav a[href="#shop"] {left:54.75%;width:9.35%}
+nav a.shop-closed {left:54.75%;width:9.35%;top:24%;height:51%;z-index:1;pointer-events:none}
+.shop-closed::after {
+  content:"";position:absolute;inset:0;
+  background:url("assets/shop-chains.png") center / 100% 100% no-repeat;
+  filter:drop-shadow(0 .12cqw .08cqw #000);
+}
 nav a[href="#contact"] {left:64.1%;width:16.2%}
-#shop {text-align:center;padding-top:18vh;font-size:clamp(30px,3cqw,58px)}
 #login {
   position:absolute;top:2.79cqw;left:88.08%;width:9.18%;height:3.1cqw;
   border:0;border-radius:100vw;padding:0;background:#101010;color:white;
