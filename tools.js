@@ -70,6 +70,38 @@ const toolCatalog = [
 ]
 
 const memberApps = new Set(['shaderfreak','effector','spine','zum','pseazy'])
+// Cosmetic only. The Worker verifies the session on every protected request.
+if(typeof authOrigin!=='undefined' && authOrigin) {
+  const key='vj-preview-until'
+  const result=location.hash.match(/^#tools\?until=(\d+)$/)
+  if(result || location.hash==='#logout') {
+    sessionStorage.removeItem('vj-check')
+    localStorage.setItem(key,result?.[1] || '0')
+    history.replaceState(null,'',location.pathname+(result?'#tools':''))
+  }
+  let timer
+  function refreshLocks(){
+    clearTimeout(timer)
+    const remaining=Number(localStorage.getItem(key))-Date.now()
+    document.documentElement.classList.toggle('paid-preview',remaining>0)
+    if(remaining>0) timer=setTimeout(refreshLocks,Math.min(remaining,900000))
+  }
+  refreshLocks()
+  window.addEventListener('storage',refreshLocks)
+  window.addEventListener('pageshow',()=>{
+    refreshLocks()
+    if(sessionStorage.getItem('vj-check')){
+      sessionStorage.removeItem('vj-check')
+      location.replace(authOrigin+'/status')
+    }
+  })
+  document.addEventListener('click',event=>{
+    const link=event.target.closest('a')
+    if(!event.ctrlKey && !event.metaKey && !event.shiftKey &&
+      (event.target.closest('#login') || link?.origin===authOrigin))
+      sessionStorage.setItem('vj-check','1')
+  },true)
+}
 function showTools(slug, ownerFiles=null) {
   const tools=document.getElementById('toys')
   const page=document.getElementById('tool-page')
@@ -111,6 +143,7 @@ function showTools(slug, ownerFiles=null) {
     if(!t.locked || owner) return img
     const wrap=document.createElement('div')
     wrap.className='member-preview'
+    if(memberApps.has(t.id)) wrap.classList.add('member-app')
     wrap.append(img)
     return wrap
   }

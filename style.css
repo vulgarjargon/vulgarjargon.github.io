@@ -346,6 +346,8 @@ body {overflow-anchor:none}
   z-index:1;pointer-events:none;transform:rotate(24deg);filter:drop-shadow(1px 4px 2px #000d);
 }
 .member-preview::after {transform:rotate(-24deg)}
+.paid-preview .member-app::before,.paid-preview .member-app::after {display:none}
+.paid-preview .member-app .sample-art:not(.loading) {filter:none}
 .tool-sample:has(.member-preview) {overflow:hidden}
 .tool-sample:hover {opacity:1}
 .tool-sample:is(:hover,:focus-visible) h2 {color:#890c07}
