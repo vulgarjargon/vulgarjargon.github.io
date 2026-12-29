@@ -272,7 +272,6 @@ body {overflow-anchor:none}
   background:linear-gradient(117deg,transparent 34%,#fff1 43%,#fff2 45%,#fff1 45.2%,transparent 54%,#fff1 68%,transparent 70%);
   transform:translateX(var(--shine,0%));transition:transform .24s ease-out;
 }
-.heraldry {--cover:url(art/heraldry.png)}
 .disc::after {
   content:"";position:absolute;inset:0;border-radius:50%;
   background:
@@ -282,12 +281,12 @@ body {overflow-anchor:none}
   mask:radial-gradient(closest-side,transparent 32%,black 33%);
 }
 #feature:has(#cd-player:not([hidden])) {flex-direction:column;gap:clamp(6px,2vh,24px)}
-#feature .heraldry {width:min(100%,calc((var(--room) - 68px)*1.47));flex:none}
+#feature .cd {width:min(100%,calc((var(--room) - 68px)*1.47));flex:none}
 #cd-player {
   display:flex;align-items:center;gap:12px;width:min(90%,440px);height:40px;flex:none;
   color:#333;font:12px Arial,sans-serif;position:relative;
 }
-#cd-player span {font-weight:600;letter-spacing:.04em}
+#cd-player span {max-width:45%;overflow-wrap:anywhere;font-weight:600;letter-spacing:.04em}
 #cd-player time {font-variant-numeric:tabular-nums}
 #cd-player button {width:32px;height:40px;filter:drop-shadow(0 1px 2px #0009)}
 #cd-player button::before {content:"";border:7px solid transparent;border-left:11px solid currentColor;border-right:0}

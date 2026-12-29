@@ -38,14 +38,9 @@ const sample = player.querySelector('audio')
 const playButton = player.querySelector('button')
 const seek = player.querySelector('input')
 const elapsed = player.querySelector('time')
-const samplePath = 'art/heraldry-preview.mp3'
-sample.src = samplePath
-// Older local preview servers do not serve MP3 files.
-if (local) sample.onerror = () => {
-  sample.onerror = null
-  sample.src = 'https://vulgarjargon.github.io/'+samplePath
-  if (!gallery.hidden && player.isConnected && !player.hidden) playSample()
-}
+const trackName = player.querySelector('span')
+const covers = new Map(artworks.filter(row => row[3]).map(([id,,,ext]) => [id, 'art/'+id+'.'+ext]))
+sample.onerror = () => { elapsed.textContent = 'Error' }
 
 function playSample() {
   sample.play().catch(error => {
@@ -65,7 +60,7 @@ function syncSample() {
 playButton.onclick = () => sample.paused ? playSample() : sample.pause()
 sample.onplay = sample.onpause = () => {
   player.classList.toggle('playing',!sample.paused)
-  playButton.setAttribute('aria-label',sample.paused ? 'Play Heraldry' : 'Pause Heraldry')
+  playButton.setAttribute('aria-label',(sample.paused ? 'Play ' : 'Pause ')+trackName.textContent)
 }
 sample.ontimeupdate = syncSample
 sample.onloadedmetadata = () => { seek.max = sample.duration }
@@ -79,7 +74,7 @@ function makeCD(id) {
   cd.className = 'cd'
   cd.style.setProperty('--offset', (Number(id.slice(-1)) * 43 - 70)+'deg')
   cd.innerHTML = '<span class="disc"></span><span class="jewel"></span>'
-  if (id === 'record-01') cd.classList.add('heraldry')
+  cd.style.setProperty('--cover', 'url('+covers.get(id)+')')
   return cd
 }
 
@@ -144,7 +139,7 @@ feature.addEventListener('wheel', e => {
 let artRequest
 function loadArtwork(full = false) {
   const [id,,alt] = artworks[activeArt]
-  if (id !== 'record-01' && !player.hidden) {
+  if (featured.dataset.id !== id && !player.hidden) {
     stopSample()
     player.hidden = true
   }
@@ -158,7 +153,12 @@ function loadArtwork(full = false) {
     featured.setAttribute('role','img')
     featured.setAttribute('aria-label',alt)
     feature.replaceChildren(featured)
-    if (id === 'record-01') {
+    if (covers.has(id)) {
+      trackName.textContent = alt
+      player.setAttribute('aria-label',alt)
+      playButton.setAttribute('aria-label','Play '+alt)
+      sample.src = 'art/'+id+'.mp3'
+      syncSample()
       player.hidden = false
       feature.append(player)
     }
@@ -250,7 +250,7 @@ function populateGallery(index = activeArt) {
       button.setAttribute('aria-label', 'Select '+description)
       button.onclick = () => {
         populateGallery(i)
-        if (slug === 'record-01') playSample()
+        if (covers.has(slug)) playSample()
         if (slug.startsWith('record-') && feature.getBoundingClientRect().top < 0) {
           window.scrollTo({top:0,behavior:reducedArtMotion.matches ? 'instant' : 'smooth'})
         }
