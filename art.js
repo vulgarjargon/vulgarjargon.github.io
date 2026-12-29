@@ -3,7 +3,7 @@ const artworks = [
   ["DeZNtS2GIVa","2026-10-12","Red spiked figure with a glowing halo"],
   ["Dg2Pz62CZ4t","2026-12-12","An eye set inside a sculpted metal shield"],
   ["DW81-yeGO9B","2026-04-10","Ornate black vehicle in a concrete garage"],
-  ["record-01",null,"Compact disc 1 in a black jewel case"],
+  ["record-01",null,"Heraldry — CD preview"],
   ["DguvAr5mBMN","2026-12-09","Crimson figure with a luminous spine"],
   ["Dd_7GHcmHrw","2026-10-02","Three eyes and a metallic grin"],
   ["DRxZzxCE_7c","2025-12-02","Mirrored red spines on a wooden door"],

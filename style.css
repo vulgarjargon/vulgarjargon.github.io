@@ -231,13 +231,16 @@ body {overflow-anchor:none}
   transition:transform .24s ease-out;
 }
 .jewel {
-  inset:0 auto 0 0;aspect-ratio:1;border-radius:1%;
+  inset:0 auto 0 0;aspect-ratio:1;border-radius:.6%;
   background:linear-gradient(145deg,#fff,#49484a 5%,#ccc 17%,#242426 32%,#eee 58%,#666 74%,#ddd);
-  box-shadow:0 0 0 1px #151515,2px 1px 4px #0009;overflow:hidden;
+  box-shadow:0 0 0 1px #111,1px 2px 1px #777,3px 4px 2px #080808,7px 2px 9px #0007;overflow:hidden;
 }
 .jewel::before {
   content:"";position:absolute;inset:1%;border-radius:.5%;
-  background:linear-gradient(90deg,#242424,#777 1%,#171717 1.5%,#080808 4%,#555 4.4%,#111 4.9%,#020202 5.3%,#090909 100%);
+  background:
+    linear-gradient(90deg,#222,#aaa 1%,#171717 1.5%,transparent 2% 4.5%,#aaa 5%,#111 5.4%,transparent 6%),
+    repeating-linear-gradient(0deg,#161616 0 1px,#555 1px 2px) left/5% 100% no-repeat,
+    var(--cover,linear-gradient(#070707,#101010)) right center/94.5% 100% no-repeat,#111;
   box-shadow:0 0 0 1px #0008,inset 0 1px 2px #fff4,inset 0 -2px 3px #000;
 }
 .jewel::after {
@@ -245,6 +248,32 @@ body {overflow-anchor:none}
   background:linear-gradient(117deg,transparent 34%,#fff1 43%,#fff2 45%,#fff1 45.2%,transparent 54%,#fff1 68%,transparent 70%);
   transform:translateX(var(--shine,0%));transition:transform .24s ease-out;
 }
+.heraldry {--cover:url(art/heraldry.png)}
+.disc::after {
+  content:"";position:absolute;inset:0;border-radius:50%;
+  background:
+    linear-gradient(90deg,#0009 49%,#0004 51%,transparent 56%),
+    repeating-radial-gradient(closest-side,transparent 0 2px,rgba(20,20,20,.035) 2.5px,transparent 3px),
+    conic-gradient(from 20deg,#fff3,transparent 15%,#12141d55 23%,#fff4 35%,transparent 46%,#fff3);
+  mask:radial-gradient(closest-side,transparent 32%,black 33%);
+}
+#feature:has(#cd-player:not([hidden])) {flex-direction:column;gap:clamp(6px,2vh,24px)}
+#feature .heraldry {width:min(100%,calc((var(--room) - 68px)*1.47));flex:none}
+#cd-player {
+  display:flex;align-items:center;gap:12px;width:min(90%,440px);height:40px;flex:none;
+  color:#eee;font:12px Arial,sans-serif;text-shadow:0 1px 3px #000;position:relative;
+}
+#cd-player span {font-weight:600;letter-spacing:.04em}
+#cd-player time {font-variant-numeric:tabular-nums}
+#cd-player button {width:32px;height:40px;filter:drop-shadow(0 1px 2px #0009)}
+#cd-player button::before {content:"";border:7px solid transparent;border-left:11px solid currentColor;border-right:0}
+#cd-player.playing button::before {border:0;border-inline:3px solid;width:4px;height:13px}
+#cd-player input {
+  appearance:none;min-width:0;flex:1;cursor:pointer;height:32px;margin:0;touch-action:pan-y;
+  background:linear-gradient(to right,#fff var(--progress,0%),#fff5 0) center/100% 2px no-repeat;
+}
+#cd-player input::-webkit-slider-thumb {appearance:none;background:white;border-radius:50%;width:8px;height:8px}
+#cd-player input::-moz-range-thumb {background:white;border:0;border-radius:50%;width:8px;height:8px}
 #upcoming button[aria-current] {outline:1px solid #ff2020;outline-offset:2px}
 #upcoming button:hover {opacity:1;filter:brightness(1.16)}
 @media(max-width:740px) and (orientation:portrait) {

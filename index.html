@@ -9,12 +9,12 @@
   <meta name="description" content="Art and tools by vulgarjargon.">
   <link rel="icon" href="assets/mark.svg">
   <link rel="preload" href="assets/reference.webp" as="image">
-  <link rel="stylesheet" href="style.css?v=nav-four-1">
+  <link rel="stylesheet" href="style.css?v=cd-preview-1">
   <script defer src="config.js"></script>
-  <script defer src="art.js"></script>
+  <script defer src="art.js?v=cd-preview-1"></script>
   <script defer src="previews.js"></script>
   <script defer src="tools.js?v=media-1"></script>
-  <script defer src="site.js?v=nav-four-1"></script>
+  <script defer src="site.js?v=cd-preview-1"></script>
   <script defer src="laser.js?v=nav-four-1"></script>
 </head>
 <body>
@@ -42,7 +42,16 @@
   <main>
     <section id="feed" aria-label="Selected work" hidden></section>
     <section id="gallery" aria-label="Art" hidden>
-      <div id="feature"><img alt=""></div>
+      <div id="feature">
+        <img alt="">
+        <div id="cd-player" role="group" aria-label="Heraldry preview" hidden>
+          <audio preload="none"></audio>
+          <button type="button" aria-label="Play Heraldry"></button>
+          <span>Heraldry</span>
+          <input type="range" min="0" max="30" step="0.1" value="0" aria-label="Seek preview">
+          <time>0:00</time>
+        </div>
+      </div>
       <div class="rail">
         <div id="upcoming"></div>
       </div>

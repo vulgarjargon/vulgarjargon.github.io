@@ -33,11 +33,53 @@ const photo = feature.querySelector('img')
 let featured = photo
 const reducedArtMotion = matchMedia('(prefers-reduced-motion: reduce)')
 
+const player = $('cd-player')
+const sample = player.querySelector('audio')
+const playButton = player.querySelector('button')
+const seek = player.querySelector('input')
+const elapsed = player.querySelector('time')
+const samplePath = 'art/heraldry-preview.mp3'
+sample.src = samplePath
+// Older local preview servers do not serve MP3 files.
+if (local) sample.onerror = () => {
+  sample.onerror = null
+  sample.src = 'https://vulgarjargon.github.io/'+samplePath
+  if (!gallery.hidden && player.isConnected && !player.hidden) playSample()
+}
+
+function playSample() {
+  sample.play().catch(error => {
+    if (error.name !== 'AbortError' && sample.error && !sample.onerror) elapsed.textContent = 'Error'
+  })
+}
+function stopSample() {
+  sample.pause()
+  if (sample.currentTime) sample.currentTime = 0
+}
+function syncSample() {
+  const seconds = sample.currentTime
+  seek.value = seconds
+  seek.style.setProperty('--progress', 100*seconds/seek.max+'%')
+  elapsed.textContent = Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0')
+}
+playButton.onclick = () => sample.paused ? playSample() : sample.pause()
+sample.onplay = sample.onpause = () => {
+  player.classList.toggle('playing',!sample.paused)
+  playButton.setAttribute('aria-label',sample.paused ? 'Play Heraldry' : 'Pause Heraldry')
+}
+sample.ontimeupdate = syncSample
+sample.onloadedmetadata = () => { seek.max = sample.duration }
+seek.oninput = () => {
+  sample.currentTime = Number(seek.value)
+  syncSample()
+}
+
 function makeCD(id) {
   const cd = document.createElement('span')
   cd.className = 'cd'
   cd.style.setProperty('--offset', (Number(id.slice(-1)) * 43 - 70)+'deg')
   cd.innerHTML = '<span class="disc"></span><span class="jewel"></span>'
+  if (id === 'record-01') cd.classList.add('heraldry')
   return cd
 }
 
@@ -95,6 +137,10 @@ feature.addEventListener('wheel', e => {
 let artRequest
 function loadArtwork(full = false) {
   const [id,,alt] = artworks[activeArt]
+  if (id !== 'record-01' && !player.hidden) {
+    stopSample()
+    player.hidden = true
+  }
   if (id.startsWith('record-')) {
     if (featured.dataset.id === id) return
     if (artRequest) artRequest.removeAttribute('src')
@@ -105,6 +151,10 @@ function loadArtwork(full = false) {
     featured.setAttribute('role','img')
     featured.setAttribute('aria-label',alt)
     feature.replaceChildren(featured)
+    if (id === 'record-01') {
+      player.hidden = false
+      feature.append(player)
+    }
     return
   }
   if (featured !== photo) {
@@ -193,6 +243,7 @@ function populateGallery(index = activeArt) {
       button.setAttribute('aria-label', 'Select '+description)
       button.onclick = () => {
         populateGallery(i)
+        if (slug === 'record-01') playSample()
         if (slug.startsWith('record-') && feature.getBoundingClientRect().top < 0) {
           window.scrollTo({top:0,behavior:reducedArtMotion.matches ? 'instant' : 'smooth'})
         }
@@ -208,6 +259,7 @@ function populateGallery(index = activeArt) {
 }
 
 feature.onpointermove = e => {
+  if (player.contains(e.target)) return
   if (e.pointerType === 'touch' && featured === photo) return
   if (artDrag && artDrag.id === e.pointerId) {
     const dx = e.clientX - artDrag.x, dy = e.clientY - artDrag.y
@@ -232,14 +284,15 @@ feature.onpointerleave = () => {
   featured.style.removeProperty('--yaw')
 }
 document.addEventListener('keydown',e=>{
-  if(gallery.hidden || document.querySelector('dialog[open]') || e.altKey || e.ctrlKey || e.metaKey) return
+  if(e.target === seek || gallery.hidden || document.querySelector('dialog[open]') || e.altKey || e.ctrlKey || e.metaKey) return
   if(e.key==='Escape') resetArt()
   if(e.key==='ArrowRight') populateGallery(activeArt+1)
   if(e.key==='ArrowLeft') populateGallery(activeArt-1)
 })
 let gesture
-gallery.ontouchstart=e=>{gesture=e.touches[0]}
+gallery.ontouchstart=e=>{gesture=player.contains(e.target) ? null : e.touches[0]}
 gallery.ontouchend=e=>{
+  if (!gesture) return
   const dx=e.changedTouches[0].clientX-gesture.clientX
   const dy=e.changedTouches[0].clientY-gesture.clientY
   if(Math.abs(dx)>55 && Math.abs(dx)>Math.abs(dy)) populateGallery(activeArt-Math.sign(dx))
@@ -289,6 +342,7 @@ function route() {
   if (section === 'home' && showcase.length && !feed.childElementCount) populateFeed()
   feed.hidden = section !== 'home' || !feed.childElementCount
   gallery.hidden = section !== 'art'
+  if (gallery.hidden) stopSample()
   if (gallery.hidden && artRequest) {
     artRequest.removeAttribute('src')
     artRequest = null
