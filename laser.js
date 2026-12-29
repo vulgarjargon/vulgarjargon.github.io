@@ -1,4 +1,4 @@
-// Keep the logo fixed and fit a new engraving between Writings and Contact.
+// Keep the logo fixed while stretching the plate.
 const seam = 375
 const stretch = 1.07
 // Coordinates in the original 2172 x 724 artwork, including both jagged tips.
@@ -92,7 +92,7 @@ const edge = new Path2D(`M26 41 Q96 20 199 18 L214 22 251 28 314 38 377 36 410 3
         }
       }
     }
-    const spans=[[408,534],[585,791],[842,1157],[1208,1365],[1416,1711]]
+    const spans=[[430,567],[712,936],[1081,1252],[1397,1711]]
     let previous
     function update(){
       const current=links.findIndex(link=>link.hasAttribute('aria-current'))

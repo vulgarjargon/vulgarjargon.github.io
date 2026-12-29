@@ -51,19 +51,13 @@ figcaption svg {width:15px;height:15px}
 .reading {margin:4cqw auto 0; padding:0 22px 10vh; max-width:730px; font:clamp(20px,1.65cqw,26px)/1.45 "Times New Roman",Times,serif}
 .reading a {display:inline;color:var(--ink)}
 .reading a:hover {color:white;opacity:1}
-.reading h1 {display:block;margin:.28em 0 .62em;font:normal 2em/1.03 "Times New Roman",Times,serif;letter-spacing:-.025em}
 .reading p {font:inherit;color:#e5e5e5;margin:0 0 1em}
-.reading time,.reading .source,.reading .back {font-size:.77em;color:#ccc}
-.reading .back {display:block;margin-top:2em;color:var(--ink)}
-article + article {margin-top:3.5em}
-article[hidden] + article {margin-top:0}
 #contacts {display:flex; flex-direction:column;align-items:flex-start; font-size:clamp(34px,3cqw, 60px);line-height:1.25}
 
 
 @media(max-width:700px) {
 
   .reading {padding-inline:5cqw}
-  .reading h1 {font-size:1.85em}
   figure {width:min(94cqw,56dvh)}
   figcaption {font-size:16px}
 }
@@ -103,16 +97,15 @@ header {
 .plate .brand {left:6%;width:11.5%;top:17%;height:62%}
 .brand img {display:none}
 nav a {top:24%;height:51%}
-nav a[href="#art"] {left:17.45%;width:8.4%}
-nav a[href="#tools"] {left:25.85%;width:11.9%}
-nav a[href="#writings"] {left:37.75%;width:17%}
-nav a.shop-closed {left:54.75%;width:9.35%;top:24%;height:51%;z-index:1;pointer-events:none}
+nav a[href="#art"] {left:17.5%;width:11.94%}
+nav a[href="#tools"] {left:29.44%;width:17%}
+nav a.shop-closed {left:49%;width:9.4%;top:24%;height:51%;z-index:1;pointer-events:none}
 .shop-closed::after {
   content:"";position:absolute;inset:0;
   background:url("assets/shop-chains.png") center / 100% 100% no-repeat;
   filter:drop-shadow(0 .12cqw .08cqw #000);
 }
-nav a[href="#contact"] {left:64.1%;width:16.2%}
+nav a[href="#contact"] {left:60.98%;width:19.32%}
 #login {
   position:absolute;top:2.79cqw;left:88.08%;width:9.18%;height:3.1cqw;
   border:0;border-radius:100vw;padding:0;background:#101010;color:white;
@@ -180,21 +173,6 @@ body {overflow-anchor:none}
   .tile img {transition:scale .3s ease-out}
   .tile:hover img {scale:1.035}
 }
-.tile.writings {
-  display:flex;flex-direction:column;align-items:stretch;
-  justify-content:space-between;padding:7%;
-  background:#e3dfd6ed;color:#211e1b;
-}
-.tile-label {
-  display:flex;align-items:center;justify-content:space-between;
-  font:600 max(11px,5.3cqw)/1 Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;
-}
-.tile-label svg {height:1.6em;width:1.6em}
-.writings .tile-title {
-  font:normal 15cqw/.98 'Times New Roman',serif;
-  letter-spacing:-.045em;overflow-wrap:anywhere;text-wrap:balance;
-}
-.tile time {font-size:max(12px,6cqw)}
 @media(max-width:1100px) {#feed {grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:820px) {#feed {grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px) {#feed {grid-template-columns:repeat(2,minmax(0,1fr));width:94%;margin-top:0}}

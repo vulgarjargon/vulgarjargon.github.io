@@ -247,9 +247,8 @@ gallery.ontouchend=e=>{
 
 history.scrollRestoration = 'manual'
 const feed = $('feed')
-const articles = [...document.querySelectorAll('#essays article')]
 
-// Витрина. Вставляй ссылки в порядке показа, например '#art/DeZNtS2GIVa' или '#writings/earth'.
+// Витрина. Вставляй ссылки в порядке показа, например '#art/DeZNtS2GIVa'.
 const showcase = []
 
 function populateFeed() {
@@ -271,17 +270,6 @@ function populateFeed() {
         img.src = 'art/thumbs/'+id+'.webp'
         tile.append(img)
       }
-    } else if (type === 'writings') {
-      const article = articles.find(item => item.id === id)
-      if (!article) continue
-      const label = document.createElement('span')
-      label.className = 'tile-label'
-      label.textContent = type
-      label.insertAdjacentHTML('beforeend', icon('up'))
-      const title = document.createElement('span')
-      title.className = 'tile-title'
-      title.textContent = article.querySelector('h1').textContent
-      tile.append(label, title, article.querySelector('time').cloneNode(true))
     } else continue
     feed.append(tile)
   }
@@ -290,9 +278,10 @@ function populateFeed() {
 function route() {
   if (window.scrollY) window.scrollTo({top:0,left:0,behavior:'instant'})
   const [path, slug] = location.hash.slice(1).split('/')
-  if (path === 'shop') history.replaceState(null, '', '#home')
-  const section = path === 'shop' ? 'home' : path || 'home'
-  for (const link of document.querySelectorAll('.plate a')) {
+  const links = [...document.querySelectorAll('.plate a[href]')]
+  const section = links.some(link => link.hash === '#' + path) ? path : 'home'
+  if (path && section !== path) history.replaceState(null, '', '#home')
+  for (const link of links) {
     if (link.hash === '#' + section) link.setAttribute('aria-current','page')
     else link.removeAttribute('aria-current')
   }
@@ -304,17 +293,11 @@ function route() {
     artRequest.removeAttribute('src')
     artRequest = null
   }
-  $('essays').hidden = section !== 'writings'
   $('contacts').hidden = section !== 'contact'
   $('toys').hidden = $('tool-page').hidden = true
   if (!gallery.hidden) {
     const index = artworks.findIndex(([id]) => id === slug)
     populateGallery(index < 0 ? activeArt : index)
-  }
-  if (!$('essays').hidden) {
-    const selected = articles.find(article => article.id === slug)
-    for (const article of articles) article.hidden = !!selected && selected !== article
-    document.querySelector('.back').hidden = !selected
   }
   if (section === 'tools') showTools(slug)
   else $('tool-visual').replaceChildren()
