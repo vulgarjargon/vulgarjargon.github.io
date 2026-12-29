@@ -29,7 +29,23 @@ const gallery = $('gallery')
 let activeArt = 0
 
 const feature = $('feature')
-const featured = feature.querySelector('img')
+const photo = feature.querySelector('img')
+let featured = photo
+const reducedArtMotion = matchMedia('(prefers-reduced-motion: reduce)')
+
+function makeCD(id) {
+  const cd = document.createElement('span')
+  cd.className = 'cd'
+  cd.style.setProperty('--offset', (Number(id.slice(-1)) * 43 - 70)+'deg')
+  cd.innerHTML = '<span class="disc"></span><span class="jewel"></span>'
+  return cd
+}
+
+function reflectCD(cd, x, y) {
+  if (reducedArtMotion.matches) return
+  cd.style.setProperty('--spin', (x*94 - y*62)+'deg')
+  cd.style.setProperty('--shine', (x*85 + y*33)+'%')
+}
 const thumbnails = $('upcoming')
 let artZoom = 1
 let artX = 0, artY = 0
@@ -45,13 +61,14 @@ function resetArt() {
 }
 
 featured.draggable = false
-featured.onpointerdown = e => {
+feature.onpointerdown = e => {
+  if (e.target !== featured) return
   if (e.pointerType === 'touch' || e.button !== 0) return
   dragged = false
   artDrag = {id:e.pointerId, x:e.clientX, y:e.clientY, left:artX, top:artY}
   featured.setPointerCapture(e.pointerId)
 }
-featured.onlostpointercapture = () => {
+feature.onlostpointercapture = () => {
   artDrag = null
   featured.classList.remove('dragging')
 }
@@ -78,6 +95,23 @@ feature.addEventListener('wheel', e => {
 let artRequest
 function loadArtwork(full = false) {
   const [id,,alt] = artworks[activeArt]
+  if (id.startsWith('record-')) {
+    if (featured.dataset.id === id) return
+    if (artRequest) artRequest.removeAttribute('src')
+    artRequest = null
+    resetArt()
+    featured = makeCD(id)
+    featured.dataset.id = id
+    featured.setAttribute('role','img')
+    featured.setAttribute('aria-label',alt)
+    feature.replaceChildren(featured)
+    return
+  }
+  if (featured !== photo) {
+    featured = photo
+    delete photo.dataset.id
+    feature.replaceChildren(photo)
+  }
   const meta = typeof previews === 'undefined' ? null : previews[id]
   const original = 'art/'+id+'.webp'
   const src = full || !meta ? original : 'art/display/'+id+'.webp'
@@ -133,20 +167,36 @@ function populateGallery(index = activeArt) {
   if (!thumbnails.childElementCount) {
     artworks.forEach(([slug,,description], i) => {
       const button = document.createElement('button')
-      const img = new Image()
-      img.decoding = 'async'
-      img.fetchPriority = 'low'
-      const src = (typeof previews !== 'undefined' && previews[slug] ? 'art/grid/' : 'art/thumbs/')+slug+'.webp'
-      img.alt = description
-      if (gridLoader && !slug.startsWith('record-')) {
-        img.dataset.src = src
-        gridLoader.observe(img)
-      } else img.src = src
-      button.append(img)
+      if (slug.startsWith('record-')) {
+        const cd = makeCD(slug)
+        button.className = 'cd-tile'
+        button.append(cd)
+        button.onpointermove = e => {
+          const r = button.getBoundingClientRect()
+          reflectCD(cd, (e.clientX-r.left)/r.width-.5, (e.clientY-r.top)/r.height-.5)
+        }
+        button.onpointerleave = () => reflectCD(cd,0,0)
+      } else {
+        const img = new Image()
+        img.decoding = 'async'
+        img.fetchPriority = 'low'
+        const src = (typeof previews !== 'undefined' && previews[slug] ? 'art/grid/' : 'art/thumbs/')+slug+'.webp'
+        img.alt = description
+        if (gridLoader) {
+          img.dataset.src = src
+          gridLoader.observe(img)
+        } else img.src = src
+        button.append(img)
+      }
       const direction = Math.random() < 0.5 ? -1 : 1
       button.style.rotate = direction * (1 + Math.random() * 2) + 'deg'
       button.setAttribute('aria-label', 'Select '+description)
-      button.onclick = () => populateGallery(i)
+      button.onclick = () => {
+        populateGallery(i)
+        if (slug.startsWith('record-') && feature.getBoundingClientRect().top < 0) {
+          window.scrollTo({top:0,behavior:reducedArtMotion.matches ? 'instant' : 'smooth'})
+        }
+      }
       thumbnails.append(button)
     })
   }
@@ -158,7 +208,7 @@ function populateGallery(index = activeArt) {
 }
 
 feature.onpointermove = e => {
-  if (e.pointerType === 'touch') return
+  if (e.pointerType === 'touch' && featured === photo) return
   if (artDrag && artDrag.id === e.pointerId) {
     const dx = e.clientX - artDrag.x, dy = e.clientY - artDrag.y
     if (!dragged && Math.hypot(dx,dy) < 4) return
@@ -167,15 +217,17 @@ feature.onpointermove = e => {
     artX = artDrag.left + dx
     artY = artDrag.top + dy
     featured.style.translate = artX+'px '+artY+'px'
-    return
+    if (featured === photo) return
   }
   const rect = feature.getBoundingClientRect()
   const x = Math.max(-.5, Math.min(.5, (e.clientX - rect.left) / rect.width - .5))
   const y = Math.max(-.5, Math.min(.5, (e.clientY - rect.top) / rect.height - .5))
+  if (featured !== photo) reflectCD(featured,x,y)
   featured.style.setProperty('--pitch', -6*y+'deg')
   featured.style.setProperty('--yaw', 8*x+'deg')
 }
 feature.onpointerleave = () => {
+  if (featured !== photo) reflectCD(featured,0,0)
   featured.style.removeProperty('--pitch')
   featured.style.removeProperty('--yaw')
 }
@@ -209,11 +261,16 @@ function populateFeed() {
     if (type === 'art') {
       const art = artworks.find(([slug]) => slug === id)
       if (!art) continue
-      const img = new Image()
-      img.loading = 'lazy'
-      img.alt = art[2]
-      img.src = 'art/thumbs/'+id+'.webp'
-      tile.append(img)
+      if (id.startsWith('record-')) {
+        tile.setAttribute('aria-label',art[2])
+        tile.append(makeCD(id))
+      } else {
+        const img = new Image()
+        img.loading = 'lazy'
+        img.alt = art[2]
+        img.src = 'art/thumbs/'+id+'.webp'
+        tile.append(img)
+      }
     } else if (type === 'writings') {
       const article = articles.find(item => item.id === id)
       if (!article) continue
