@@ -208,12 +208,10 @@ function showTools(slug, ownerFiles=null) {
     } else if(owner) {
       link.href=owner[key]
       if(key!=='spine' && key!=='zum') link.download=''
-    } else if(authOrigin) {
-      link.href=authOrigin+'/library/'+key
     } else {
       const button=document.createElement('button')
       button.append(...link.childNodes)
-      button.onclick=()=>show('Patreon members','Member access is unavailable in this preview.')
+      button.onclick=()=>show('Patreon members',authOrigin?'This resource is not yet available on the website.':'Member access is unavailable in this preview.')
       list.append(button)
       continue
     }
