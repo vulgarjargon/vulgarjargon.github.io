@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#383632">
+  <meta name="referrer" content="no-referrer">
+  <title>vulgarjargon</title>
+  <meta name="description" content="Art, tools and writings by vulgarjargon.">
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="config.js"></script>
+  <script defer src="art.js"></script>
+  <script defer src="tools.js"></script>
+  <script defer src="site.js"></script>
+  <script defer src="laser.js"></script>
+</head>
+<body>
+  <svg style="position:absolute;width:0;height:0" aria-hidden="true">
+
+    <symbol id="arrow" viewBox="0 0 32 32"><path d="M3 16h26m-11-11 11 11-11 11"/></symbol>
+    <symbol id="up" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></symbol>
+    <symbol id="patreon" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M22.6 7.3C22.6 3.1 19.2 1 14.8 1 7.9 1 1.7 5.1 1.7 12.3c0 4.1 1.2 10.7 5.3 10.7 3.3 0 3.8-5.6 5.4-7.7 2.3-3.1 10.2-2.3 10.2-8Z"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+  </svg>
+  <div class="reference" aria-hidden="true"></div>
+  <header>
+    <div class="plate">
+      <a class="brand" href="#home" aria-label="vulgarjargon home"><img src="assets/mark.svg" width="281" height="171" alt="vulgarjargon"></a>
+      <nav aria-label="Portfolio">
+        <a href="#art">ART</a>
+        <a href="#tools">TOOLS</a>
+        <a href="#writings">WRITINGS</a>
+        <a href="#shop">SHOP</a>
+        <a href="#contact">CONTACT</a>
+      </nav>
+    </div>
+    <button class="pill" id="login"><svg><use href="#patreon"/></svg><span>Patreon</span></button>
+  </header>
+  <div id="sight" aria-hidden="true" hidden></div>
+  <main>
+    <section id="feed" aria-label="Selected work" hidden></section>
+    <section id="gallery" aria-label="Art" hidden>
+      <div id="feature"><img alt=""></div>
+      <div class="rail">
+        <div id="upcoming"></div>
+      </div>
+    </section>
+    <section class="reading" id="essays" aria-label="Writings" hidden>
+      <article id="earth" hidden>
+        <time datetime="2026-12-10">10 December 2026</time>
+        <h1><a href="#writings/earth">The Earth-Touching Gesture</a></h1>
+        <p>Almost a year ago I found this statuette of Shakyamuni Buddha in the sea off the western coast of Malaysia, crafted in the Thai Buddhist tradition.</p>
+        <p>The Buddha is depicted in the Bhumisparsha Mudra — the earth-touching gesture. According to Buddhist tradition, with this gesture he called the earth to witness his enlightenment, overcoming Mara, who embodies temptation, fear, and illusion.</p>
+        <p>An image of the Buddha reaching toward the earth was found in the water. The surface of the statuette still bears traces of its time in the sea.</p>
+        <p>I bought incense sticks today and the cashier asked if I am Chinese. I honestly don’t know who the fuck I am anymore.</p>
+        <p>I was born in Moscow, but lived in Asia for 5 years or so. More time I lived on the internet. There is nothing that really connects me with any land or national identity. I just exist in some sort of detached dream my whole life and nothing really feels real.</p>
+        <p>Russia wouldn’t want a person like me back. Most other countries don’t need immigrants as well, so at this point I don’t really care what governments want. I just go and go and go and go.</p>
+        <p>And fuck people who say that this should be a walk of shame.</p>
+        <p>I will proudly be nothing as long as I am not something by force.</p>
+        <a class="source" href="https://www.instagram.com/vulgarjargon/p/DgzEGQ1GJ9R/" target="_blank" rel="noopener noreferrer">Original post on Instagram</a>
+      </article>
+      <article id="slop" hidden>
+        <time datetime="2026-11-25">25 November 2026</time>
+        <h1><a href="#writings/slop">Slop Curation</a></h1>
+        <p>I was posting visual art for two years.</p>
+        <p>This post with a red “CUM” text on a black background on my meme account made more engagement than any of my work. Maybe all of my carousel posts in total made around the same amount.</p>
+        <p>This kinda summarises my experience with the internet.</p>
+        <p>I am not disappointed in any way. I don’t think that my art is more important or that views matter.</p>
+        <p>It is just that nothing really matters in form of content and the only thing that matters is that there is something.</p>
+        <p>My work was always deeply rooted in slop curation.</p>
+        <p>I think the best way to overcome the lack of meaning is to do meaningless things and see what’s left and couldn’t be reduced.</p>
+        <p>The flame of nihilism discovers real values.</p>
+        <p>For my performance in Thailand I was just playing Instagram reels on my phone for 40 minutes and somehow it was a great performance that people remembered.</p>
+        <a class="source" href="https://www.instagram.com/vulgarjargon/p/DgLQtmAEwsb/" target="_blank" rel="noopener noreferrer">Original post with @lacedmatcha on Instagram</a>
+      </article>
+      <a class="back" href="#writings">All writings</a>
+    </section>
+    <section class="reading" id="shop" aria-label="Shop" hidden>
+      <p>Coming soon</p>
+    </section>
+    <section class="reading" id="contacts" aria-label="Contact" hidden>
+      <a href="https://www.instagram.com/vulgarjargon/" target="_blank" rel="noopener noreferrer">Instagram</a>
+      <a href="https://linktr.ee/vulgarjargon" target="_blank" rel="noopener noreferrer">Linktree</a>
+      <a href="https://github.com/vulgarjargon" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </section>
+    <section id="toys" aria-label="Tools" hidden></section>
+    <section id="tool-page" aria-labelledby="tool-name" hidden>
+      <div id="tool-visual"></div>
+      <div>
+        <a href="#tools">← All tools</a>
+        <h1 id="tool-name"></h1>
+        <p id="tool-description"></p>
+        <div id="tool-actions"></div>
+      </div>
+    </section>
+  </main>
+  <dialog id="message" aria-labelledby="heading">
+    <button class="icon" id="dismiss" aria-label="Close"><svg><use href="#close"/></svg></button>
+    <h2 id="heading"></h2>
+    <p id="details"></p>
+    <div id="links"></div>
+  </dialog>
+</body>
+</html>

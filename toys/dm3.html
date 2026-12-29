@@ -1,0 +1,2454 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Бесшовный 3D-коридор с анимацией цвета и высоты.">
+  <meta name="theme-color" content="#101014">
+  <title>DM3 — 3D-коридор</title>
+  <style>
+:root {
+  color-scheme: dark;
+  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+  color: #eeedf1;
+  background: #101014;
+  --border: #2b2a33;
+  --muted: #a6a3b0;
+  --accent: #d4c6ff;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+button, input, select { font: inherit; }
+button, select { cursor: pointer; }
+button:disabled { cursor: wait; opacity: .5; }
+button, select {
+  color: inherit;
+  background: #1b1a22;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font-size: .875rem;
+}
+button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+button:hover:not(:disabled), select:hover { border-color: #77718a; }
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+.viewer, .settings { min-width: 0; min-height: 0; background: #17171d; }
+.viewer { position: relative; overflow: hidden; }
+.viewer.fullscreen-fallback { position: fixed; inset: 0; z-index: 10; }
+.viewer-head, .transport {
+  position: absolute; z-index: 1; left: 0; right: 0;
+  min-height: 56px; padding: 9px 15px; display: flex; align-items: center; gap: 14px;
+}
+.viewer-head { top: 0; justify-content: space-between; background: linear-gradient(#0b0b10f5, #0b0b1050, transparent); }
+.filename { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: .875rem; }
+.viewer-actions { margin-left: auto; display: flex; flex: none; align-items: center; gap: 6px; }
+#fullscreen { width: 36px; height: 36px; padding: 0; font-size: 1.2rem; line-height: 1; }
+#fullscreen[aria-pressed=true], #classic-motion[aria-pressed=true] { color: #f3efff; background: #30283e; border-color: #66577a; }
+.switch { display: flex; flex: none; gap: 3px; border: 1px solid var(--border); padding: 3px; border-radius: 8px; background: #111116; }
+.switch button { border: 1px solid transparent; background: transparent; padding: 6px 10px; color: var(--muted); }
+.switch button[aria-pressed=true] { color: #f3efff; background: #30283e; border-color: #443951; }
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  height: 100%;
+  min-height: 0;
+  background-color: #0c0c10;
+  background-image: radial-gradient(#272531 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+canvas { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; outline: 1px solid #ffffff12; }
+.drop { position: absolute; inset: 12px; border: 1px dashed var(--accent); background: #15101dec; color: var(--accent); font-size: 1.1rem; }
+.transport { bottom: 0; background: linear-gradient(transparent, #0b0b10ad, #0b0b10f5); }
+#play { width: 34px; height: 32px; display: grid; place-items: center; flex: none; }
+#play::before { content: ""; display: block; width: 10px; height: 12px; border-inline: 3px solid currentColor; }
+#play.paused::before { width: 0; height: 0; border: 6px solid transparent; border-right: 0; border-left: 10px solid currentColor; margin-left: 2px; }
+#timeline { flex: 1; min-width: 0; }
+#clock { font-size: .82rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.settings { padding: 17px 16px 10px; border-left: 1px solid var(--border); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+.settings > :is(section, details) + :is(section, details) { border-top: 1px solid var(--border); margin-top: 15px; padding-top: 13px; }
+h1, h2 { margin: 0 0 13px; font-size: 1rem; font-weight: 650; }
+h1 { font-size: 1.11rem; }
+.settings button, select { width: 100%; min-height: 37px; padding: 7px 10px; }
+.upload, .clipboard { text-align: left; }
+.upload span { margin-right: 5px; color: var(--accent); }
+.clipboard { margin-top: 7px; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+kbd { flex: none; font: .7rem Inter, "Segoe UI", sans-serif; color: var(--muted); border: 1px solid #3b3845; padding: 3px 5px; border-radius: 4px; }
+summary { cursor: pointer; font-size: .91rem; font-weight: 600; }
+.sequence { list-style: none; margin: 9px 0 0; padding: 0; }
+.sequence li { display: flex; gap: 5px; align-items: center; padding: 4px 0; }
+.sequence li + li { border-top: 1px solid var(--border); }
+.sequence li[aria-current=true] img { outline: 1px solid var(--accent); }
+.sequence img { width: 26px; height: 26px; object-fit: cover; flex: none; border-radius: 4px; }
+.sequence .source-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .77rem; color: var(--muted); }
+.sequence button { width: auto; min-height: 26px; padding: 2px 4px; font-size: .72rem; }
+.sequence button:disabled { cursor: default; }
+.select-label, .param label, .check { font-size: .875rem; color: #d0ced9; }
+.select-label { display: block; margin: 13px 0 6px; }
+select { appearance: none; padding-right: 26px; background: linear-gradient(45deg, transparent 50%, #b2a9c5 50%) right 14px center / 5px 5px no-repeat, linear-gradient(135deg, #b2a9c5 50%, transparent 50%) right 9px center / 5px 5px no-repeat, #1b1a22; }
+.param { display: grid; grid-template-columns: 1fr auto; gap: 7px; margin-top: 13px; }
+.param input { grid-column: 1 / -1; width: 100%; }
+input:disabled { opacity: .45; }
+.param output { color: var(--muted); font-size: .813rem; font-variant-numeric: tabular-nums; }
+input[type=range], input[type=checkbox] { accent-color: #cbb9ff; margin: 0; }
+.check { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.export { display: grid; gap: 7px; }
+.export .select-label { margin: 0; }
+.export-file { padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px; color: var(--accent); font-size: .875rem; text-align: center; }
+.primary { color: #1b1526; background: var(--accent); border-color: var(--accent); font-weight: 650; }
+.status { margin: 0; font-size: .875rem; color: var(--muted); overflow-wrap: anywhere; }
+.status:not(:empty) { margin-block: 11px 3px; }
+.status.error { color: #f3a3b3; }
+@media (max-width: 770px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 58fr) minmax(0, 42fr); }
+  .settings { border-left: 0; border-top: 1px solid var(--border); }
+}
+@media (max-width: 435px) {
+  .viewer-head { padding-inline: 9px; gap: 6px; }
+  .viewer-head .switch button { padding-inline: 5px; }
+}
+</style>
+  
+  
+  
+</head>
+<body>
+  <main class="workspace">
+    <section id="viewer" class="viewer" aria-label="Предпросмотр">
+      <div class="viewer-head">
+        <span id="filename" class="filename">Серый коридор</span>
+        <div class="viewer-actions">
+          <div class="switch" aria-label="Режим просмотра">
+            <button type="button" data-view="0" aria-pressed="true">Анимация</button>
+            <button type="button" data-view="1" aria-pressed="false">Рельеф</button>
+            <button type="button" data-view="2" aria-pressed="false">Оригинал</button>
+          </div>
+          <button type="button" id="fullscreen" aria-pressed="false" aria-label="Полноэкранный режим"
+            title="Полноэкранный режим">⛶</button>
+        </div>
+      </div>
+      <div id="stage" class="stage">
+        <canvas id="preview" aria-label="Предпросмотр анимации"></canvas>
+        <button class="drop" id="drop" type="button" hidden>Перетащите изображение сюда</button>
+      </div>
+      <div class="transport">
+        <button type="button" id="play" aria-label="Пауза" title="Пауза"></button>
+        <input id="timeline" type="range" min="0" max="1000" value="0" aria-label="Позиция в цикле">
+        <output id="clock" aria-label="Время воспроизведения">0:00 / 0:04</output>
+      </div>
+    </section>
+    <aside class="settings" aria-label="Настройки">
+      <section>
+        <h1>DM3 · 3D-коридор</h1>
+        <input id="file" type="file" accept="image/*" multiple hidden>
+        <button type="button" class="upload" id="upload"><span aria-hidden="true">+</span> Добавить изображения</button>
+        <button type="button" class="clipboard" id="clipboard">Вставить из буфера <kbd id="shortcut">Ctrl V</kbd></button>
+        <ol id="sequence" class="sequence" aria-label="Порядок изображений" hidden></ol>
+      </section>
+      <section>
+        <h2>Движение</h2>
+        <button type="button" id="classic-motion" aria-pressed="false">Движение по умолчанию</button>
+        <label class="check"><input type="checkbox" id="animate-surface" checked> Зум цвета и высоты</label>
+        <div class="param"><label for="zoom-speed">Скорость зума туннеля</label><output id="zoom-speed-value">1×</output>
+          <input type="range" id="zoom-speed" min="0" max="300" step="5" value="100">
+        </div>
+        <div class="param"><label for="seconds">Длительность шага</label><output id="seconds-value">4 с</output>
+          <input type="range" id="seconds" min="2" max="12" step="0.5" value="4">
+        </div>
+        <div class="param"><label for="rotation">Вращение рисунка</label><output id="rotation-value">0°/с</output>
+          <input type="range" id="rotation" min="-180" max="180" step="1" value="0">
+        </div>
+      </section>
+      <details id="geometry-panel">
+        <summary>Камера и геометрия</summary>
+        <label class="select-label" for="pace">Ритм приближения</label>
+        <select id="pace"><option value="0">Равномерно</option><option value="1">Мягкое ускорение</option><option value="2">Два импульса</option></select>
+        <div class="param"><label for="ratio">Масштаб вложения</label><output id="ratio-value">39%</output>
+          <input type="range" id="ratio" min="25" max="54" value="39">
+        </div>
+        <div class="param"><label for="passage">Ширина прохода</label><output id="passage-value">62%</output>
+          <input type="range" id="passage" min="0" max="100" value="62">
+        </div>
+        <div class="param"><label for="strength">Высота рельефа</label><output id="strength-value">69%</output>
+          <input type="range" id="strength" min="0" max="100" value="69">
+        </div>
+        <div class="param"><label for="vault-relief">Звёздчатый свод</label><output id="vault-relief-value">75%</output>
+          <input type="range" id="vault-relief" min="0" max="100" value="75">
+        </div>
+      </details>
+      <details id="motion-panel">
+        <summary>Движение поверхностей</summary>
+        <div class="param"><label for="floor-speed">Пол · вперёд</label><output id="floor-speed-value">2×</output>
+          <input type="range" id="floor-speed" min="0" max="4" step="1" value="2">
+        </div>
+        <div class="param"><label for="column-speed">Колонны · по окружности</label><output id="column-speed-value">1×</output>
+          <input type="range" id="column-speed" min="0" max="4" step="1" value="1">
+        </div>
+        <div class="param"><label for="vault-speed">Свод · зум</label><output id="vault-speed-value">3×</output>
+          <input type="range" id="vault-speed" min="0" max="4" step="1" value="3">
+        </div>
+      </details>
+      <details id="composition-panel">
+        <summary>Композиция туннелей</summary>
+        <label class="select-label" for="tunnel-count">Количество туннелей</label>
+        <select id="tunnel-count"><option value="2">2</option><option value="3" selected>3</option><option value="5">5</option></select>
+        <div class="param"><label for="tunnel-angle">Угол крайних туннелей</label><output id="tunnel-angle-value">37°</output>
+          <input type="range" id="tunnel-angle" min="20" max="52" value="37">
+        </div>
+      </details>
+      <details id="depth-panel">
+        <summary>Глубина и морфинг</summary>
+        <div class="param"><label for="smooth">Сглаживание</label><output id="smooth-value">35%</output>
+          <input type="range" id="smooth" min="0" max="100" value="35">
+        </div>
+        <label class="check"><input type="checkbox" id="invert"> Инвертировать глубину</label>
+        <div class="param"><label for="morph">Деформация при морфинге</label><output id="morph-value">100%</output>
+          <input type="range" id="morph" min="0" max="100" value="100">
+        </div>
+        <label class="select-label" for="fit">Подгонка изображений</label>
+          <select id="fit"><option value="cover">Обрезать по центру</option><option value="stretch">Растянуть до краёв</option></select>
+      </details>
+      <details id="light-panel">
+        <summary>Свет и качество</summary>
+        <label class="select-label" for="material">Материал</label>
+        <select id="material">
+          <option value="0">Матовый</option>
+          <option value="1">Керамика</option>
+          <option value="2">Хром</option>
+          <option value="3">Стекло</option>
+        </select>
+        <div class="param"><label for="glow">Свечение поверхностей</label><output id="glow-value">46%</output>
+          <input type="range" id="glow" min="0" max="100" value="46">
+        </div>
+        <div class="param"><label for="light">Боковой свет</label><output id="light-value">76%</output>
+          <input type="range" id="light" min="0" max="100" value="76">
+        </div>
+        <label class="select-label" for="quality">Предпросмотр</label>
+        <select id="quality">
+          <option value="0.5">540 × 960</option>
+          <option value="0.75" selected>810 × 1440</option>
+          <option value="1">1080 × 1920</option>
+        </select>
+      </details>
+      <details id="color-panel">
+        <summary>Цветокоррекция</summary>
+        <div class="param"><label for="contrast">Контраст</label><output id="contrast-value">100%</output>
+          <input type="range" id="contrast" min="0" max="200" value="100">
+        </div>
+        <div class="param"><label for="saturation">Насыщенность</label><output id="saturation-value">100%</output>
+          <input type="range" id="saturation" min="0" max="200" value="100">
+        </div>
+        <div class="param"><label for="exposure">Экспозиция</label><output id="exposure-value">0 EV</output>
+          <input type="range" id="exposure" min="-200" max="200" step="5" value="0">
+        </div>
+      </details>
+      <section class="export">
+        <label class="select-label" for="export-mode">Анимация для экспорта</label>
+        <select id="export-mode">
+          <option value="tunnel">Зум туннеля</option>
+          <option value="column" selected>Пролёт к колонне</option>
+        </select>
+        <button type="button" class="primary" id="video">Сохранить луп · 1080 × 1920</button>
+        <a class="export-file" id="export-file" download="dm3-loop.mp4" hidden>Скачать готовый MP4</a>
+      </section>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </aside>
+  </main>
+<script>
+const CORRIDOR_SHADER = `
+uniform bool animateSurface;
+uniform bool bloomPass;
+uniform bool classicMotion;
+uniform int tunnelCount;
+uniform vec2 tunnelAxes[5];
+uniform vec2 branchGap;
+uniform vec3 columnTour;
+uniform bool hasArtwork;
+uniform float passage;
+uniform float vaultRelief;
+uniform float frameHeight;
+uniform float keyStrength;
+uniform float glowStrength;
+uniform vec3 surfaceSpeeds;
+uniform int material;
+const float TAU = 6.28318530718;
+const float MODULE = 4.15;
+const float FAR = 54.0;
+const float JUNCTION_BACK = 0.75;
+
+struct Geometry {
+  vec2 section;
+  float bay;
+  float shell;
+  float column;
+  float starRib;
+};
+
+float gauss(float x) {
+  return exp(-x * x);
+}
+
+float columnRadius(float y) {
+  return 0.45 + 0.39 * gauss((y + 0.07) / 0.58)
+      + 0.76 * gauss((y - 4.60) / 0.73)
+      + 0.07 * gauss((y - 1.36) / 1.14)
+      + 0.105 * smoothstep(0.75, 4.29, y);
+}
+
+float tourStartZ() {
+  return MODULE * (2.0 * columnTour.x + 0.18);
+}
+
+float tourPillarZ() {
+  return MODULE * ceil((tourStartZ() + 2.55) / MODULE);
+}
+
+bool isTourPillar(vec3 p, float bay) {
+  return columnTour.x >= 0.0 && p.x > 0.0 && abs(p.z - bay - tourPillarZ()) < 0.5 * MODULE;
+}
+
+float pillarAzimuth(vec3 p, float bay, float wide) {
+  return atan(bay, wide - abs(p.x) + 0.00001);
+}
+
+float pillarDistance(vec3 p, float bay, float wide, float radius) {
+  return length(vec2(abs(p.x) - wide, bay)) - radius;
+}
+
+float triangleRib(vec2 p, float radius) {
+  vec2 apex = vec2(0.0, radius);
+  vec2 right = vec2(radius * 0.8660254, -0.5 * radius);
+  vec2 edge = right - apex;
+  float edgeSquared = dot(edge, edge);
+  vec2 baseDelta = p - vec2(clamp(p.x, -right.x, right.x), right.y);
+  vec2 rightDelta = p - apex;
+  vec2 leftDelta = vec2(-p.x, p.y) - apex;
+  rightDelta -= edge * clamp(dot(rightDelta, edge) / edgeSquared, 0.0, 1.0);
+  leftDelta -= edge * clamp(dot(leftDelta, edge) / edgeSquared, 0.0, 1.0);
+  float base = exp(-28.0 * dot(baseDelta, baseDelta));
+  float legRight = exp(-28.0 * dot(rightDelta, rightDelta));
+  float legLeft = exp(-28.0 * dot(leftDelta, leftDelta));
+  return 1.0 - (1.0 - base) * (1.0 - legRight) * (1.0 - legLeft);
+}
+
+vec2 vaultOrnament(vec2 chart) {
+  const float radius = 1.69;
+  vec2 p = chart * vec2(1.04, 0.96);
+  float first = triangleRib(p, radius);
+  float second = triangleRib(vec2(p.x, -p.y), radius);
+  float star = 1.0 - (1.0 - first) * (1.0 - second);
+  float ring = gauss((length(p) - 1.83) / 0.125);
+  float edgeFade = 1.0 - smoothstep(1.90, 2.04, abs(chart.y));
+  return vec2(star, ring) * edgeFade;
+}
+
+Geometry geometry(vec3 p) {
+  float bay = mod(p.z + MODULE * 0.5, MODULE) - MODULE * 0.5;
+  float rib = pow(0.5 + 0.5 * cos(TAU * bay / MODULE), 3.0);
+  float wide = mix(1.58, 2.04, passage);
+  float upper = smoothstep(1.78, 4.58, p.y);
+  float vault = upper * (0.18 * p.x * p.x + 0.29 * rib);
+  vec2 ornament = vec2(0.0);
+  if (vaultRelief > 0.0 && p.y > 3.18 && abs(p.x) < 1.96) {
+    float panelBay = mod(p.z, MODULE) - MODULE * 0.5;
+    float strength = vaultRelief * smoothstep(3.18, 3.92, p.y)
+      * (1.0 - smoothstep(1.23, 1.96, abs(p.x)))
+      * (1.0 - smoothstep(1.34, 1.86, abs(panelBay)));
+    ornament = vaultOrnament(vec2(p.x, panelBay)) * strength;
+    // Engrave the ceiling panel between arches, recessing the mark into the vault.
+    vault -= 0.14 * ornament.x + 0.045 * ornament.y;
+  }
+  float sides = 0.074 * rib * smoothstep(0.55, 2.5, abs(p.x));
+  vec2 section = vec2(p.x * (1.0 + sides), p.y - 2.42 + vault);
+  vec2 q = abs(section) - vec2(3.46, 2.48) + 1.13;
+  float shell = 1.13 - length(max(q, 0.0)) - min(max(q.x, q.y), 0.0);
+  float column = pillarDistance(p, bay, wide, columnRadius(p.y));
+  return Geometry(section, bay, shell, column, ornament.x);
+}
+
+float joinColumn(float shell, float column) {
+  float overlap = max(0.0, 0.35 - abs(shell - column)) / 0.35;
+  return min(shell, column) - 0.0875 * overlap * overlap;
+}
+
+float solid(Geometry g) {
+  return joinColumn(g.shell, g.column);
+}
+
+float unfoldedArc(vec2 section) {
+  const float halfSpan = 2.33;
+  const float rise = 1.35;
+  const float roundRadius = 1.13;
+  const float quarter = TAU * roundRadius / 4.0;
+  const float halfPerimeter = 2.0 * (halfSpan + rise + quarter);
+  float x = abs(section.x), y = section.y;
+  if (abs(y) < rise) return halfSpan + quarter + y + rise;
+  float along = min(x, halfSpan) + (x > halfSpan
+    ? roundRadius * atan(x - halfSpan, max(0.00001, abs(y) - rise)) : 0.0);
+  return y < 0.0 ? along : halfPerimeter - along;
+}
+
+vec2 shellChart(vec3 p, Geometry g) {
+  return vec2(unfoldedArc(g.section), p.z) / MODULE + 0.5;
+}
+
+vec2 columnChart(vec3 p, Geometry g) {
+  float wide = mix(1.58, 2.04, passage);
+  float angle = pillarAzimuth(p, g.bay, wide);
+  if (isTourPillar(p, g.bay)) angle -= TAU * columnTour.z;
+  return vec2(2.0 * angle / TAU + 0.67, (p.y - 2.32) / 1.81 + 0.5);
+}
+
+struct ChartSample {
+  vec2 outerUV;
+  vec2 innerUV;
+  float transition;
+  float scale;
+};
+
+ChartSample projectChart(vec2 coordinate, float localPhase) {
+  vec2 p = mirrorUv(coordinate) - 0.5;
+  p = mat2(rotation.x, rotation.y, -rotation.y, rotation.x) * p;
+  p = mirrorUv(p + 0.5) - 0.5;
+  if (!animateSurface) return ChartSample(p + 0.5, p + 0.5, 0.0, 1.0);
+
+  // Choose the nested scale analytically. At phase 1 the next level
+  // samples the same locations as phase 0, without a reset or reverse.
+  float zoomScale = pow(ratio, localPhase);
+  p *= zoomScale;
+  float radius = max(abs(p.x), abs(p.y));
+  float level = clamp(floor(log(max(0.000002, 2.0 * radius)) / log(ratio)), 0.0, 11.0);
+  float scale = pow(ratio, level);
+  p /= scale;
+  radius = max(abs(p.x), abs(p.y));
+  float edge = ratio * 0.5;
+  float transition = 1.0 - smoothstep(edge, edge + 0.026, radius);
+  return ChartSample(mirrorUv(p + 0.5), mirrorUv(p / ratio + 0.5), transition, scale / zoomScale);
+}
+
+float mipLevel(ChartSample p, float distance, float textureSize) {
+  return clamp(log2(max(1.0, 0.30 * distance * textureSize / (frameHeight * p.scale))), 0.0, 9.0);
+}
+
+float chartHeight(ChartSample p, float lod) {
+  float outer = depth(p.outerUV, lod);
+  return p.transition > 0.001 ? mix(outer, depth(p.innerUV, lod - log2(ratio)), p.transition) : outer;
+}
+
+float reliefHeight(vec2 coordinate, float localPhase) {
+  ChartSample samplePoint = projectChart(coordinate, localPhase);
+  // Relief samples are sized in the surface chart, independent of the camera.
+  float lod = clamp(0.8 - log2(samplePoint.scale), 0.0, 9.0);
+  return chartHeight(samplePoint, lod);
+}
+
+vec3 surfaceColor(vec2 coordinate, float distance, float localPhase) {
+  ChartSample p = projectChart(coordinate, localPhase);
+  float lod = mipLevel(p, distance, 1024.0);
+  vec3 outer = image(p.outerUV, lod);
+  return p.transition > 0.001 ? mix(outer, image(p.innerUV, lod - log2(ratio)), p.transition) : outer;
+}
+
+float columnShare(Geometry g) {
+  return smoothstep(-0.35, 0.35, g.shell - g.column);
+}
+
+// Each moving chart advances an integer number of periods per camera step.
+// Blend the samples at junctions, rather than blending their velocities.
+vec2 activeColumnChart(vec3 p, Geometry g) {
+  vec2 uvColumn = columnChart(p, g);
+  if (animateSurface && !classicMotion) uvColumn.x -= 2.0 * surfaceSpeeds.y * phase;
+  return uvColumn;
+}
+
+struct ShellMotion {
+  vec2 fixedChart;
+  vec2 movingChart;
+  float zoom;
+  float weight;
+};
+
+ShellMotion shellMotion(vec3 p, Geometry g) {
+  vec2 base = shellChart(p, g);
+  ShellMotion result = ShellMotion(base, base, phase, 0.0);
+  if (!animateSurface || classicMotion) return result;
+  if (p.y < 2.25) {
+    result.weight = 1.0 - smoothstep(0.46, 1.52, p.y);
+    result.movingChart.y -= 2.0 * surfaceSpeeds.x * phase;
+    result.zoom = surfaceSpeeds.x > 0.0 ? phase : 0.0;
+  } else {
+    result.weight = smoothstep(2.85, 4.05, p.y);
+    result.zoom = fract(surfaceSpeeds.z * phase);
+  }
+  return result;
+}
+
+struct ChartMix {
+  vec2 wall;
+  vec2 shell;
+  vec2 column;
+  vec3 times;
+  vec3 weights;
+};
+
+ChartMix mappedCharts(vec3 p, Geometry g) {
+  ShellMotion m = shellMotion(p, g);
+  float columns = columnShare(g);
+  vec3 weights = vec3((1.0 - columns) * (1.0 - m.weight), (1.0 - columns) * m.weight, columns);
+  vec3 times = vec3(phase, m.zoom, classicMotion || surfaceSpeeds.y > 0.0 ? phase : 0.0);
+  return ChartMix(m.fixedChart, m.movingChart, activeColumnChart(p, g), times, weights);
+}
+
+vec2 selectChart(ChartMix m, int index) {
+  return index == 0 ? m.wall : index == 1 ? m.shell : m.column;
+}
+
+float mappedHeight(ChartMix m) {
+  float height = 0.0;
+  for (int i = 0; i < 3; ++i) {
+    float weight = m.weights[i];
+    if (weight > 0.001) height += weight * reliefHeight(selectChart(m, i), m.times[i]);
+  }
+  return height;
+}
+
+vec3 mappedColor(ChartMix m, float distance) {
+  vec3 color = vec3(0.0);
+  for (int i = 0; i < 3; ++i) {
+    float weight = m.weights[i];
+    if (weight > 0.001) color += weight * surfaceColor(selectChart(m, i), distance, m.times[i]);
+  }
+  return color;
+}
+
+float cameraTravel() {
+  return MODULE * (2.0 * phase + 0.18);
+}
+
+float corridorCameraZ() {
+  if (columnTour.x < 0.0) return cameraTravel();
+  return mix(tourStartZ(), tourPillarZ() - 1.27, columnTour.y);
+}
+
+vec3 branchVector(vec3 v, vec2 axis) {
+  return vec3(axis.x * v.x - axis.y * v.z, v.y, axis.y * v.x + axis.x * v.z);
+}
+
+float branchColumnRadius(float y, float bayCenter) {
+  float width = mix(1.58, 2.04, passage);
+  float z = bayCenter - cameraTravel() + JUNCTION_BACK;
+  float clearance = z * branchGap.x - width * max(0.0, branchGap.y);
+  float presence = smoothstep(width + 0.80, width + 2.65, clearance) * smoothstep(2.7, 4.9, z);
+  return columnRadius(y) * presence;
+}
+
+Geometry branchGeometry(vec3 p) {
+  Geometry g = geometry(p);
+  float width = mix(1.58, 2.04, passage);
+  float nextBay = g.bay < 0.0 ? g.bay + MODULE : g.bay - MODULE;
+  // Radius depends on the column's center, so the junction transition is
+  // uniform across each pillar. Include the next bay when its radius is larger.
+  float nearRadius = branchColumnRadius(p.y, p.z - g.bay);
+  float nextRadius = branchColumnRadius(p.y, p.z - nextBay);
+  g.column = nearRadius > 0.0 ? pillarDistance(p, g.bay, width, nearRadius) : FAR;
+  float next = nextRadius > 0.0 ? pillarDistance(p, nextBay, width, nextRadius) : FAR;
+  if (next < g.column) {
+    g.column = next;
+    g.bay = nextBay;
+  }
+  return g;
+}
+
+struct CorridorHit {
+  vec3 point;
+  Geometry shape;
+  vec2 axis;
+  float distance;
+  bool pillar;
+};
+
+CorridorHit corridorVolume(vec3 p) {
+  if (tunnelCount < 2) {
+    Geometry shape = geometry(p);
+    return CorridorHit(p, shape, vec2(1.0, 0.0), solid(shape), false);
+  }
+  // Join the hollow rooms first. Columns are independent solids inside the
+  // joined room, so a neighboring branch can't erase part of a pillar.
+  vec3 pivot = p + vec3(0.0, 0.0, JUNCTION_BACK);
+  float offset = cameraTravel() - JUNCTION_BACK;
+  vec2 axis = tunnelAxes[0];
+  vec3 local = branchVector(pivot, axis) + vec3(0.0, 0.0, offset);
+  Geometry shape = branchGeometry(local);
+  CorridorHit shell = CorridorHit(local, shape, axis, shape.shell, false);
+  CorridorHit column = CorridorHit(local, shape, axis, shape.column, true);
+  float rounding = 0.18 * smoothstep(0.05, 0.60, p.y) * (1.0 - smoothstep(3.92, 4.42, p.y));
+  for (int index = 1; index < 5; ++index) {
+    if (index >= tunnelCount) break;
+    axis = tunnelAxes[index];
+    local = branchVector(pivot, axis) + vec3(0.0, 0.0, offset);
+    shape = branchGeometry(local);
+    if (shape.shell > shell.shape.shell) {
+      shell.point = local;
+      shell.shape = shape;
+      shell.axis = axis;
+    }
+    float overlap = max(0.0, rounding - abs(shape.shell - shell.distance));
+    shell.distance = max(shape.shell, shell.distance) + 0.25 * overlap * overlap / max(0.0001, rounding);
+    if (shape.column < column.distance) column = CorridorHit(local, shape, axis, shape.column, true);
+  }
+  CorridorHit result = shell;
+  if (column.distance < shell.distance) {
+    result = column;
+    result.shape.shell = shell.distance;
+  }
+  result.distance = joinColumn(shell.distance, column.distance);
+  return result;
+}
+
+float scene(vec3 p) {
+  CorridorHit hit = corridorVolume(p);
+  float d = hit.distance;
+  if (!hasArtwork || abs(d) > 0.27 || amount <= 0.001) return d;
+  float shellShare = 1.0 - columnShare(hit.shape);
+  if (shellShare < 0.001) return d;
+  float height = mappedHeight(mappedCharts(hit.point, hit.shape));
+  return d - shellShare * amount * 0.185 * height * (1.0 - smoothstep(0.19, 0.27, abs(d)));
+}
+
+float rayTrace(vec3 origin, vec3 ray) {
+  float t = 0.0, outside = 0.0, inside = FAR, closest = 1.0, closestT = FAR;
+  for (int i = 0; i < 192; ++i) {
+    vec3 p = origin + t * ray;
+    float d = scene(p);
+    if (d < 0.0) inside = t;
+    else outside = t;
+    if (inside < FAR) {
+      t = 0.5 * (outside + inside);
+      if (inside - outside < 0.0013) return t;
+      continue;
+    }
+    if (d < max(0.0013, t * 0.00022)) return t;
+    float gap = d / max(1.0, t);
+    if (gap < closest) {
+      closest = gap;
+      closestT = t;
+    }
+    float stepScale = d > 0.20 ? 0.66 : 0.39;
+    if (hasArtwork && amount > 0.001 && d < 0.27) stepScale = min(stepScale, 0.34);
+    // The vault ribs steepen the shell in both horizontal directions.
+    if (vaultRelief > 0.0 && p.y > 2.42) stepScale = min(stepScale, 0.35);
+    t += min(2.15, d * stepScale);
+    if (t > FAR) break;
+  }
+  if (inside < FAR) return 0.5 * (outside + inside);
+  return closest < 0.00055 ? closestT : FAR;
+}
+
+vec3 normalAt(vec3 p) {
+  const float e = 0.0038;
+  vec3 normal = vec3(0.0);
+  for (int i = 0; i < 4; ++i) {
+    vec3 offset = i == 0 ? vec3(1, -1, -1) : i == 1 ? vec3(-1, -1, 1)
+                : i == 2 ? vec3(-1, 1, -1) : vec3(1, 1, 1);
+    normal += offset * scene(p + e * offset);
+  }
+  return normalize(normal);
+}
+
+vec3 columnDetailNormal(vec3 n, vec3 p, Geometry g, float share) {
+  if (!hasArtwork || amount <= 0.001 || share < 0.01 || abs(n.y) > 0.98) return n;
+  vec2 uvColumn = activeColumnChart(p, g);
+  float localPhase = classicMotion || surfaceSpeeds.y > 0.0 ? phase : 0.0;
+  vec2 slope = vec2(0.0);
+  for (int i = 0; i < 4; ++i) {
+    vec2 direction = i == 0 ? vec2(1.0, 0.0) : i == 1 ? vec2(-1.0, 0.0)
+                   : i == 2 ? vec2(0.0, 1.0) : vec2(0.0, -1.0);
+    slope += direction * reliefHeight(uvColumn + 0.010 * direction, localPhase);
+  }
+  float side = sign(p.x);
+  vec3 tangent = side * normalize(cross(vec3(0.0, 1.0, 0.0), n));
+  vec3 bitangent = side * cross(n, tangent);
+  return normalize(n - amount * share * (2.45 * slope.x * tangent + 1.80 * slope.y * bitangent));
+}
+
+float columnVisibility(vec3 p, vec3 light, vec2 axis) {
+  vec3 ray = light - p;
+  float t = dot(axis - p.xz, ray.xz) / max(0.0001, dot(ray.xz, ray.xz));
+  float segment = smoothstep(0.012, 0.14, t) * (1.0 - smoothstep(0.86, 1.0, t));
+  float y = p.y + clamp(t, 0.0, 1.0) * ray.y;
+  float radius = tunnelCount < 2 ? columnRadius(y) : branchColumnRadius(y, axis.y);
+  if (radius <= 0.0) return 1.0;
+  float gap = length(p.xz + t * ray.xz - axis) - radius;
+  float penumbra = 0.085 + 0.24 * clamp(t, 0.0, 1.0);
+  return 1.0 - segment * (1.0 - smoothstep(-penumbra, penumbra, gap));
+}
+
+float softShadow(vec3 p, vec3 light, float bay) {
+  float axis = sign(p.x) * mix(1.58, 2.04, passage);
+  float other = bay + sign(p.z - bay) * MODULE;
+  return columnVisibility(p, light, vec2(axis, bay))
+       * columnVisibility(p, light, vec2(axis, other));
+}
+
+float ambientContact(vec3 p, Geometry g) {
+  float joint = 1.0 - smoothstep(0.08, 0.65, abs(g.shell - g.column));
+  float wallCorner = smoothstep(2.22, 3.38, abs(g.section.x))
+                   * smoothstep(1.20, 2.39, abs(g.section.y));
+  float foot = (1.0 - smoothstep(0.10, 0.74, p.y))
+             * (1.0 - smoothstep(0.10, 0.94, max(0.0, g.column)));
+  return 1.0 - 0.40 * joint - 0.22 * wallCorner - 0.17 * foot;
+}
+
+struct SceneLight {
+  float diffuse;
+  float highlight;
+  float contact;
+};
+
+SceneLight lighting(vec3 p, Geometry g, vec3 n, vec3 viewer) {
+  float bay = floor(p.z / MODULE + 0.5) * MODULE;
+  float bounce = 0.095 + 0.075 * (0.5 + 0.5 * n.y);
+  float direct = 0.0;
+  float highlight = 0.0;
+  float gloss = material == 2 ? 60.0 : material == 3 ? 42.0 : 28.0;
+  for (int i = -1; i <= 1; ++i) {
+    float z = bay + float(i) * MODULE + 0.35;
+    vec3 light = vec3(-0.88, 3.87, z);
+    vec3 delta = light - p;
+    float distance = length(delta);
+    vec3 direction = delta / max(distance, 0.001);
+    float diffuse = max(0.0, dot(n, direction));
+    float band = 1.0 - smoothstep(0.70 * MODULE, 1.32 * MODULE, abs(delta.z));
+    if (diffuse * band > 0.003) {
+      float visibility = softShadow(p + n * 0.05, light, z - 0.35);
+      float specular = pow(max(0.0, dot(n, normalize(direction + viewer))), gloss);
+      float strength = band * (0.12 + 0.88 * visibility) / (1.0 + 0.27 * distance * distance);
+      direct += strength * diffuse;
+      highlight += strength * specular * smoothstep(0.0, 0.24, diffuse);
+    }
+    vec3 fill = vec3(1.28, 2.55, z - 0.55) - p;
+    float fillBand = 1.0 - smoothstep(0.60 * MODULE, 1.25 * MODULE, abs(fill.z));
+    bounce += 0.30 * fillBand * max(0.0, dot(n, normalize(fill))) / (1.0 + 0.34 * dot(fill, fill));
+  }
+  float contact = ambientContact(p, g);
+  float key = mix(0.18, 2.05, keyStrength);
+  return SceneLight((bounce + direct * key) * contact, highlight * key * contact, contact);
+}
+
+float lightBand(float coordinate, float width) {
+  return exp(-pow(sin(3.14159265359 * coordinate) / width, 2.0));
+}
+
+float emissionAt(vec3 p, Geometry g, vec3 pigment) {
+  // One light wave travels forward through a two-bay camera cycle.
+  float ahead = p.z / MODULE - phase;
+  float route = ahead - 0.082 * p.y + 0.10 * cos(0.78 * p.x);
+  float sweep = lightBand(route, 0.24);
+  float floorEdge = gauss((abs(p.x) - 1.27) / 0.17) * (1.0 - smoothstep(0.06, 0.78, p.y));
+  float columnRim = columnShare(g) * lightBand(0.24 * p.y + ahead, 0.17);
+  float vaultRib = smoothstep(2.98, 4.24, p.y) * (1.0 - smoothstep(0.70, 2.41, abs(p.x)));
+  float starLight = g.starRib * (1.0 - columnShare(g)) * (0.09 + 0.15 * sweep);
+  float brightArt = view == 0 && hasArtwork ? smoothstep(0.56, 0.90, dot(pigment, vec3(0.213, 0.715, 0.072))) : 0.0;
+  return glowStrength * clamp(sweep * (0.10 + 0.76 * floorEdge + 0.46 * vaultRib + 0.52 * brightArt)
+                           + 0.44 * columnRim + starLight, 0.0, 1.0);
+}
+
+vec3 reflectedRoom(vec3 p, vec3 direction) {
+  // A lightweight environment for the secondary ray. Intersect the main
+  // hall planes and use its repeated lights and wall colors as radiance.
+  float tx = abs(direction.x) > 0.002
+    ? (sign(direction.x) * 3.44 - p.x) / direction.x : 22.0;
+  float ty = abs(direction.y) > 0.002
+    ? ((direction.y > 0.0 ? 4.65 : 0.0) - p.y) / direction.y : 22.0;
+  float t = clamp(min(tx, ty), 0.02, 22.0);
+  vec3 hit = p + direction * t;
+  float pool = lightBand(hit.z / MODULE - 0.08, 0.32);
+  float strip = lightBand(hit.z / MODULE - 0.08, 0.12);
+  float cove = gauss(hit.x / 1.43) * smoothstep(3.6, 4.6, hit.y);
+  float side = gauss((hit.y - 3.46) / 0.19) * smoothstep(2.6, 3.42, abs(hit.x));
+  float spot = (cove + 0.55 * side) * strip;
+  float shade = 0.028 + 0.12 * pool + 0.16 * smoothstep(0.0, 4.6, hit.y);
+  vec3 color = vec3(shade + mix(0.17, 0.55, keyStrength) * spot);
+  if (hasArtwork && view == 0) {
+    vec2 chart = mirrorUv(vec2(0.24 * (abs(hit.x) + hit.y), hit.z / MODULE));
+    color *= 0.57 + 0.58 * mix(filtered(picture, chart, 3.5).rgb,
+                              filtered(nextPicture, chart, 3.5).rgb, blend);
+  }
+  return color;
+}
+
+vec3 throughGlass(vec3 p, Geometry g, vec3 ray, vec3 n) {
+  vec3 inside = refract(ray, n, 1.0 / 1.46);
+  if (columnShare(g) < 0.61) return reflectedRoom(p, inside);
+  float axisX = sign(p.x) * mix(1.58, 2.04, passage);
+  vec2 section = vec2(p.x - axisX, g.bay);
+  float radius = max(0.20, length(section));
+  // Approximate the back surface of the rounded column by its cross section.
+  float a = dot(inside.xz, inside.xz);
+  float b = dot(section, inside.xz);
+  float travel = clamp(-2.0 * b / max(0.001, a), 0.0, 4.0);
+  vec3 exitPoint = p + inside * travel;
+  vec2 exitSection = section + inside.xz * travel;
+  vec3 inward = -normalize(vec3(exitSection.x, 0.0, exitSection.y) / radius);
+  vec3 exitRay = refract(inside, inward, 1.46);
+  if (dot(exitRay, exitRay) < 0.1) exitRay = reflect(inside, inward);
+  return reflectedRoom(exitPoint, exitRay) * exp(-0.11 * travel);
+}
+
+vec3 materialRadiance(vec3 p, Geometry g, vec3 ray, vec3 n, vec3 pigment, SceneLight light) {
+  vec3 matte = pigment * pigment * (0.24 + 1.04 * light.diffuse)
+             + 0.045 * light.diffuse + 0.065 * light.highlight;
+  if (view != 0 || material == 0) return matte;
+  float facing = max(0.0, dot(n, -ray));
+  float edge = pow(1.0 - facing, 5.0);
+  vec3 bounce = reflect(ray, n);
+  vec3 environment = reflectedRoom(p, bounce);
+  float indirect = light.contact * (0.24 + 0.76 * smoothstep(0.09, 0.64, light.diffuse));
+  if (material == 1) return matte * 0.88 + environment * indirect * (0.14 + 0.33 * edge)
+                         + vec3(0.29 * light.highlight);
+  if (material == 2) {
+    vec3 metalTint = hasArtwork ? mix(vec3(0.82), pigment * pigment, 0.52) : vec3(0.84);
+    return matte * 0.62 + metalTint * (environment * indirect * (0.65 + 0.65 * edge)
+           + 0.28 * light.diffuse + 0.74 * light.highlight);
+  }
+  float fresnel = 0.042 + 0.958 * edge;
+  vec3 transmission = throughGlass(p, g, ray, n);
+  vec3 glassTint = hasArtwork ? mix(vec3(0.94), max(vec3(0.16), pigment), 0.46) : vec3(0.89, 0.94, 0.98);
+  return matte * 0.64 + indirect * 0.67 * mix(transmission * glassTint, environment, fresnel)
+       + vec3((0.33 + 0.50 * edge) * light.highlight);
+}
+
+vec2 distantSlope(vec3 ray) {
+  vec3 direction = ray;
+  float facing = -1.0;
+  for (int index = 0; index < 5; ++index) {
+    if (index >= tunnelCount) break;
+    vec3 candidate = branchVector(ray, tunnelAxes[index]);
+    if (candidate.z > facing) {
+      facing = candidate.z;
+      direction = candidate;
+    }
+  }
+  return direction.xy / max(0.01, direction.z);
+}
+
+vec3 distantCorridor(vec2 slope, vec3 air) {
+  // Project the cross-section into ray space and continue the bay spacing
+  // beyond the ray trace. Fade the pattern when bays are smaller than a pixel.
+  vec2 section = vec2(slope.x / 3.25, slope.y / (slope.y < 0.0 ? 1.65 : 3.20));
+  vec2 sectionAbs = abs(section);
+  float aperture = mix(max(sectionAbs.x, sectionAbs.y), length(section), 0.25);
+  float z = 1.0 / max(aperture, 0.0001);
+  float bay = (z + (tunnelCount < 2 ? corridorCameraZ() : cameraTravel())) / MODULE;
+  float bayFootprint = z * z * 0.42 / (MODULE * frameHeight);
+  float detail = 1.0 - smoothstep(0.20, 0.78, bayFootprint);
+  float ring = 0.5 + 0.5 * cos(TAU * bay);
+  float haze = exp(-0.029 * max(0.0, z - 28.0));
+  return air * (0.34 + haze * (0.55 + 0.30 * detail * ring));
+}
+
+vec4 corridorLighting(vec3 world, vec3 ray, vec3 normal, float distance, CorridorHit hit) {
+  float closest = hit.shape.shell;
+  vec4 lightingSum = vec4(0.0);
+  float weightSum = 0.0;
+  for (int index = 0; index < 5; ++index) {
+    if (index >= (tunnelCount < 2 || hit.pillar ? 1 : tunnelCount)) break;
+    vec2 axis = hit.axis;
+    vec3 p = hit.point;
+    Geometry g = hit.shape;
+    float weight = 1.0;
+    if (tunnelCount >= 2 && !hit.pillar) {
+      axis = tunnelAxes[index];
+      p = branchVector(world + vec3(0.0, 0.0, JUNCTION_BACK), axis)
+        + vec3(0.0, 0.0, cameraTravel() - JUNCTION_BACK);
+      g = branchGeometry(p);
+      weight = 1.0 - smoothstep(0.0, 0.26, closest - g.shell);
+    }
+    if (weight < 0.001) continue;
+    vec3 n = branchVector(normal, axis);
+    vec3 localRay = branchVector(ray, axis);
+    float columns = columnShare(g);
+    n = columnDetailNormal(n, p, g, columns);
+    SceneLight light = lighting(p, g, n, -localRay);
+    vec3 pigment = vec3(0.67);
+    if (view == 0 && hasArtwork) pigment = mappedColor(mappedCharts(p, g), distance);
+    if (!hasArtwork && columns > 0.01 && columnTour.y > 0.0 && isTourPillar(p, g.bay)) {
+      float angle = pillarAzimuth(p, g.bay, mix(1.58, 2.04, passage)) - TAU * columnTour.z;
+      float finish = pow(0.5 + 0.5 * cos(angle + 0.26 * p.y), 3.0);
+      pigment *= 1.0 + 0.28 * (finish - 0.32) * columns * columnTour.y;
+    }
+    vec3 lit = materialRadiance(p, g, localRay, n, pigment, light);
+    float emission = glowStrength > 0.001 ? emissionAt(p, g, pigment) : 0.0;
+    lit += emission * 0.72 * (1.0 - 0.45 * lit) * mix(vec3(1.0), pigment, 0.48);
+    lightingSum += weight * vec4(lit, emission);
+    weightSum += weight;
+  }
+  return lightingSum / max(0.001, weightSum);
+}
+
+vec4 corridor(vec2 screen) {
+  float lens = tunnelCount < 2 ? aspect : max(aspect, 1.75);
+  vec2 q = (screen * 2.0 - 1.0) * vec2(lens, 1.0);
+  vec3 origin = vec3(0.0, 1.62, tunnelCount < 2 ? corridorCameraZ() : 0.0);
+  vec2 slope = q * 0.91 - vec2(0.0, 0.047);
+  vec3 ray = normalize(vec3(slope, 1.0));
+  if (columnTour.y > 0.0) {
+    float wide = mix(1.58, 2.04, passage);
+    float z = tourPillarZ();
+    origin.xy = mix(origin.xy, vec2(wide - 1.43, 1.76), columnTour.y);
+    vec3 towards = normalize(vec3(wide, 1.88, z) - origin);
+    vec3 forward = normalize(mix(vec3(0.0, 0.0, 1.0), towards, columnTour.y));
+    vec3 right = normalize(vec3(forward.z, 0.0, -forward.x));
+    ray = normalize(forward + slope.x * right + slope.y * cross(forward, right));
+  }
+  float distance = rayTrace(origin, ray);
+  vec3 air = view == 0 && hasArtwork ? vec3(0.014, 0.011, 0.018) : vec3(0.014);
+  float distant = smoothstep(29.0, 49.0, distance);
+  vec3 background = distant > 0.0 ? distantCorridor(distantSlope(ray), air) : air;
+  if (distance >= FAR) return vec4(background, 0.0);
+
+  vec3 world = origin + distance * ray;
+  CorridorHit hit = corridorVolume(world);
+  vec4 lit = corridorLighting(world, ray, normalAt(world), distance, hit);
+  float fog = 1.0 - exp(-0.047 * max(0.0, distance - 4.0));
+  return vec4(clamp(mix(mix(lit.rgb, air, fog), background, distant), 0.0, 1.0),
+    lit.a * (1.0 - fog) * (1.0 - distant));
+}
+
+void main() {
+  if (view == 2) gl_FragColor = vec4(image(uv, 0.0), 1.0);
+  else {
+    vec4 result = corridor(uv);
+    gl_FragColor = vec4(bloomPass ? sqrt(result.rgb) : gradeColor(result.rgb), result.a);
+  }
+}
+`;
+</script>
+<script>
+const Mp4 = (() => {
+  const utf8 = new TextEncoder();
+  const zeros = (size) => new Uint8Array(size);
+  const string = (value) => utf8.encode(value);
+  function numbers(width, ...values) {
+    const bytes = zeros(width * values.length);
+    const view = new DataView(bytes.buffer);
+    values.forEach((value, i) => {
+      if (width === 2) view.setUint16(i * width, value);
+      else view.setUint32(i * width, value);
+    });
+    return bytes;
+  }
+  const shorts = (...values) => numbers(2, ...values);
+  const ints = (...values) => numbers(4, ...values);
+  function concat(parts) {
+    const result = zeros(parts.reduce((sum, part) => sum + part.length, 0));
+    let offset = 0;
+    for (const part of parts) {
+      result.set(part, offset);
+      offset += part.length;
+    }
+    return result;
+  }
+  function box(name, ...parts) {
+    const size = parts.reduce((sum, part) => sum + part.length, 8);
+    return concat([ints(size), string(name), ...parts]);
+  }
+  const full = (name, flags, ...parts) => box(name, ints(flags), ...parts);
+  const matrix = ints(0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000);
+  const fileType = box("ftyp", string("isom"), ints(512), string("isomiso2avc1mp41"));
+
+  function table(values) {
+    const bytes = zeros(values.length * 4);
+    const view = new DataView(bytes.buffer);
+    values.forEach((value, index) => view.setUint32(4 * index, value));
+    return bytes;
+  }
+
+  function wideInt(value) {
+    return ints(Math.floor(value / 2**32), value % 2**32);
+  }
+
+  const mediaHeader = (bytes) => concat([ints(1), string("mdat"), wideInt(bytes + 16)]);
+  const mediaStart = fileType.length + mediaHeader(0).length;
+
+  function metadata({sizes, keyframes, description, width, height, timescale, sampleDuration}, offset) {
+    if (!sizes.length || !description) throw new Error("Missing H.264 samples or decoder configuration");
+    if (keyframes[0] !== 1) throw new Error("The video must start with a keyframe");
+    const duration = sizes.length * sampleDuration;
+    const version = duration >= 2**32 ? 0x01000000 : 0;
+    const dates = version ? zeros(16) : zeros(8);
+    const stamp = version ? wideInt(duration) : ints(duration);
+    const mvhd = full("mvhd", version, dates, ints(timescale), stamp, ints(0x10000),
+      shorts(0x100, 0), zeros(8), matrix, zeros(24), ints(2));
+    const tkhd = full("tkhd", version | 7, dates, ints(1, 0), stamp, zeros(8), shorts(0, 0, 0, 0),
+      matrix, ints(width * 65536, height * 65536));
+    const mdhd = full("mdhd", version, dates, ints(timescale), stamp, shorts(0x55c4, 0));
+    const hdlr = full("hdlr", 0, ints(0), string("vide"), zeros(12), string("VideoHandler"), zeros(1));
+    const vmhd = full("vmhd", 1, shorts(0, 0, 0, 0));
+    const dinf = box("dinf", full("dref", 0, ints(1), full("url ", 1)));
+    const avc1 = box("avc1", zeros(6), shorts(1), zeros(16), shorts(width, height),
+      ints(0x00480000, 0x00480000, 0), shorts(1), zeros(32), shorts(24, 0xffff),
+      box("avcC", description));
+    const stsd = full("stsd", 0, ints(1), avc1);
+    const stts = full("stts", 0, ints(1, sizes.length, sampleDuration));
+    const stsc = full("stsc", 0, ints(1, 1, sizes.length, 1));
+    const stsz = full("stsz", 0, ints(0, sizes.length), table(sizes));
+    const stss = full("stss", 0, ints(keyframes.length), table(keyframes));
+    const co64 = full("co64", 0, ints(1), wideInt(offset));
+    const stbl = box("stbl", stsd, stts, stsc, stsz, co64, stss);
+    return box("moov", mvhd, box("trak", tkhd, box("mdia", mdhd, hdlr, box("minf", vmhd, dinf, stbl))));
+  }
+
+  function video(chunks, track, payloadLength) {
+    const offset = mediaStart + metadata(track, 0).length;
+    return new Blob([fileType, metadata(track, offset), mediaHeader(payloadLength), ...chunks], { type: "video/mp4" });
+  }
+
+  return { video };
+})();
+</script>
+<script>
+"use strict";
+
+const $ = (id) => document.getElementById(id);
+const canvas = $("preview");
+const stage = $("stage");
+const viewer = $("viewer");
+const gl = canvas.getContext("webgl", { alpha: false, preserveDrawingBuffer: true });
+const explicitLod = gl?.getExtension("EXT_shader_texture_lod");
+const state = {
+  view: 0, phase: 0, zoomPhase: 0, angle: 0, playing: !matchMedia("(prefers-reduced-motion: reduce)").matches,
+  frames: [], pair: [], active: -1, recording: false, preparing: false,
+  fullscreen: false, windowedView: 0, classicMotion: false, columnTour: null,
+};
+const maxImages = 12;
+const outputWidth = 1080, outputHeight = 1920;
+const videoLabel = "Сохранить луп · 1080 × 1920";
+const speedSettings = ["floor-speed", "column-speed", "vault-speed"];
+const sliderSettings = ["strength", "seconds", "zoom-speed", "smooth", "ratio", "passage", "morph", "light", "glow",
+  "tunnel-angle", "vault-relief", "contrast", "saturation", "exposure", ...speedSettings];
+const selectSettings = ["pace", "fit", "quality", "material", "tunnel-count", "export-mode"];
+const settingsKey = "dm3.corridor.settings.v1";
+const meshSize = 19, morphSlices = 17;
+
+const vertexSource = `
+attribute vec2 position;
+varying vec2 uv;
+void main() {
+  uv = position * 0.5 + 0.5;
+  gl_Position = vec4(position, 0.0, 1.0);
+}`;
+
+const colorGradeSource = `
+uniform vec3 colorGrade;
+vec3 gradeColor(vec3 radiance) {
+  vec3 rgb = sqrt(max(vec3(0.0), radiance * exp2(colorGrade.z)));
+  rgb = (rgb - 0.5) * colorGrade.x + 0.5;
+  float luminance = dot(rgb, vec3(0.213, 0.715, 0.072));
+  return clamp(mix(vec3(luminance), rgb, colorGrade.y), 0.0, 1.0);
+}
+`;
+
+const fragmentSource = `${explicitLod ? "#extension GL_EXT_shader_texture_lod : enable\n#define USE_EXPLICIT_LOD\n" : ""}
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 uv;
+uniform sampler2D picture;
+uniform sampler2D depthMap;
+uniform sampler2D nextPicture;
+uniform sampler2D nextDepth;
+uniform sampler2D forwardFlow;
+uniform sampler2D backwardFlow;
+uniform vec2 rotation;
+uniform float aspect;
+uniform float phase;
+uniform float amount;
+uniform float ratio;
+uniform float blend;
+uniform float morph;
+uniform int view;
+uniform bool invert;
+
+vec2 mirrorUv(vec2 p) {
+  return 1.0 - abs(mod(p, 2.0) - 1.0);
+}
+vec4 filtered(sampler2D field, vec2 p, float lod) {
+  #ifdef USE_EXPLICIT_LOD
+  return texture2DLodEXT(field, p, lod);
+  #else
+  return texture2D(field, p);
+  #endif
+}
+vec2 backwardProject(sampler2D field, vec2 p, float time) {
+  // The atlas contains inverse geometry at sampled times between the two
+  // control frames. Each sample stays within its own atlas tile.
+  const float size = ${meshSize}.0;
+  const float slices = ${morphSlices}.0;
+  vec2 pixel = p * (size - 1.0) + 0.5;
+  float frame = time * (slices - 1.0);
+  float first = floor(frame);
+  float second = min(slices - 1.0, first + 1.0);
+  vec2 a = texture2D(field, vec2(pixel.x / size, (first * size + pixel.y) / (size * slices))).rg;
+  vec2 b = texture2D(field, vec2(pixel.x / size, (second * size + pixel.y) / (size * slices))).rg;
+  vec2 displacement = (mix(a, b, fract(frame)) * 255.0 - 128.0) * (0.4 / 127.0);
+  return clamp(p + displacement, 0.0, 1.0);
+}
+vec4 correspondence(vec2 p) {
+  // Trace back from the interpolated geometry to each original shape.
+  return vec4(backwardProject(forwardFlow, p, blend * morph),
+              backwardProject(backwardFlow, p, (1.0 - blend) * morph));
+}
+float depth(vec2 p, float lod) {
+  float h;
+  if (blend <= 0.0) h = filtered(depthMap, p, lod).r;
+  else if (blend >= 1.0) h = filtered(nextDepth, p, lod).r;
+  else {
+    vec4 pair = correspondence(p);
+    h = mix(filtered(depthMap, pair.xy, lod).r, filtered(nextDepth, pair.zw, lod).r, blend);
+  }
+  return invert ? 1.0 - h : h;
+}
+vec3 image(vec2 p, float lod) {
+  vec2 mirrored = mirrorUv(p);
+  if (blend <= 0.0) return filtered(picture, mirrored, lod).rgb;
+  if (blend >= 1.0) return filtered(nextPicture, mirrored, lod).rgb;
+  vec4 pair = correspondence(mirrored);
+  float mismatch = filtered(nextDepth, pair.zw, lod).r - filtered(depthMap, pair.xy, lod).r;
+  if (invert) mismatch = -mismatch;
+  float reveal = clamp(blend + 1.3 * blend * (1.0 - blend) * mismatch, 0.0, 1.0);
+  return mix(filtered(picture, pair.xy, lod).rgb, filtered(nextPicture, pair.zw, lod).rgb, reveal);
+}
+${colorGradeSource}
+${CORRIDOR_SHADER}`;
+
+const bloomFragment = `
+precision mediump float;
+varying vec2 uv;
+uniform sampler2D rendered;
+uniform vec2 texel;
+${colorGradeSource}
+vec3 energy(vec2 offset) {
+  vec4 color = texture2D(rendered, uv + offset * texel);
+  return color.rgb * color.rgb * color.a;
+}
+void main() {
+  vec4 base = texture2D(rendered, uv);
+  vec3 small = energy(vec2(4.0, 0.0)) + energy(vec2(-4.0, 0.0))
+             + energy(vec2(0.0, 4.0)) + energy(vec2(0.0, -4.0));
+  vec3 medium = energy(vec2(8.5, 8.5)) + energy(vec2(-8.5, 8.5))
+              + energy(vec2(8.5, -8.5)) + energy(vec2(-8.5, -8.5));
+  vec3 wide = energy(vec2(19.0, 0.0)) + energy(vec2(-19.0, 0.0))
+            + energy(vec2(0.0, 19.0)) + energy(vec2(0.0, -19.0));
+  vec3 glow = 0.092 * small + 0.060 * medium + 0.027 * wide;
+  gl_FragColor = vec4(gradeColor(base.rgb * base.rgb + glow * (1.0 - 0.34 * base.a)), 1.0);
+}`;
+
+function linkedProgram(fragment) {
+  const program = gl.createProgram();
+  for (const [type, source] of [[gl.VERTEX_SHADER, vertexSource], [gl.FRAGMENT_SHADER, fragment]]) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
+    gl.attachShader(program, shader);
+  }
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+  return program;
+}
+
+let sceneProgram, screenTriangle, bloom, bloomSurface;
+
+function useProgram(program, position) {
+  gl.useProgram(program);
+  gl.bindBuffer(gl.ARRAY_BUFFER, screenTriangle);
+  gl.enableVertexAttribArray(position);
+  gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+}
+
+function shaderProgram() {
+  const program = linkedProgram(fragmentSource);
+  screenTriangle = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, screenTriangle);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  sceneProgram = { program, position: gl.getAttribLocation(program, "position") };
+  useProgram(program, sceneProgram.position);
+  return Object.fromEntries(
+    ["picture", "depthMap", "nextPicture", "nextDepth", "forwardFlow", "backwardFlow",
+      "rotation", "aspect", "phase", "amount", "ratio", "blend", "morph",
+      "view", "invert", "animateSurface", "passage", "frameHeight", "hasArtwork",
+      "keyStrength", "surfaceSpeeds", "glowStrength", "material", "classicMotion", "tunnelCount", "tunnelAxes[0]",
+      "colorGrade", "bloomPass", "branchGap", "vaultRelief", "columnTour"]
+      .map((name) => [name, gl.getUniformLocation(program, name)]),
+  );
+}
+
+function makeTexture(unit) {
+  gl.activeTexture(gl.TEXTURE0 + unit);
+  const texture = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return texture;
+}
+
+function prepareBloom(width, height) {
+  if (!bloom) {
+    const program = linkedProgram(bloomFragment);
+    bloom = { program, position: gl.getAttribLocation(program, "position"),
+      source: gl.getUniformLocation(program, "rendered"), texel: gl.getUniformLocation(program, "texel"),
+      colorGrade: gl.getUniformLocation(program, "colorGrade") };
+  }
+  if (!bloomSurface || bloomSurface.width !== width || bloomSurface.height !== height) {
+    if (bloomSurface) {
+      gl.deleteTexture(bloomSurface.texture);
+      gl.deleteFramebuffer(bloomSurface.framebuffer);
+    }
+    const texture = makeTexture(6);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    const framebuffer = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+    const ready = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+    bloomSurface = { texture, framebuffer, width, height, ready };
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, bloomSurface.ready ? bloomSurface.framebuffer : null);
+  return bloomSurface.ready;
+}
+
+function compositeGlow(colorGrade) {
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  useProgram(bloom.program, bloom.position);
+  gl.activeTexture(gl.TEXTURE6);
+  gl.bindTexture(gl.TEXTURE_2D, bloomSurface.texture);
+  gl.uniform1i(bloom.source, 6);
+  // Offsets are measured at a reference image height, keeping the halo's
+  // apparent width consistent between preview and supersampled export.
+  const scale = canvas.height / 1440;
+  gl.uniform2f(bloom.texel, scale / canvas.width, scale / canvas.height);
+  gl.uniform3f(bloom.colorGrade, ...colorGrade);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+
+function info(message = "", error = false) {
+  $("status").textContent = message;
+  $("status").classList.toggle("error", error);
+}
+
+function blur(values, width, height, radius) {
+  const stride = width + 1;
+  const integral = new Float64Array(stride * (height + 1));
+  for (let y = 0; y < height; y++) {
+    let running = 0;
+    for (let x = 0; x < width; x++) {
+      running += values[y * width + x];
+      integral[(y + 1) * stride + x + 1] = running + integral[y * stride + x + 1];
+    }
+  }
+  const result = new Float32Array(values.length);
+  for (let y = 0; y < height; y++) {
+    const top = Math.max(0, y - radius), bottom = Math.min(height, y + radius + 1);
+    for (let x = 0; x < width; x++) {
+      const left = Math.max(0, x - radius), right = Math.min(width, x + radius + 1);
+      result[y * width + x] = (integral[bottom * stride + right] - integral[top * stride + right]
+        - integral[bottom * stride + left] + integral[top * stride + left])
+        / ((right - left) * (bottom - top));
+    }
+  }
+  return result;
+}
+
+function estimate(source, smooth) {
+  const { width, height } = source;
+  const context = source.getContext("2d");
+  const pixels = context.getImageData(0, 0, width, height).data;
+  const tone = new Float32Array(width * height);
+  for (let i = 0; i < tone.length; i++) {
+    const offset = i * 4;
+    const luma = (0.2126 * pixels[offset] + 0.7152 * pixels[offset + 1] + 0.0722 * pixels[offset + 2]) / 255;
+    tone[i] = Math.sqrt(Math.max(0, (luma - 0.012) / 0.988));
+  }
+  const scale = Math.min(width, height) / 920;
+  const lowpass = (values, radius) => blur(values, width, height, Math.max(1, Math.round(radius * scale)));
+  const fine = lowpass(tone, 2.2 + smooth * 6);
+  const medium = lowpass(fine, 8 + smooth * 10);
+  const broad = lowpass(medium, 23 + smooth * 15);
+  const energy = lowpass(tone.map((value, i) => Math.abs(value - fine[i])), 12);
+  const heights = tone.map((_, i) => {
+    const structure = Math.max(0, Math.min(1, (0.72 * medium[i] + 0.28 * broad[i] - 0.16) / 0.48));
+    const lower = Math.floor(i / width) / height;
+    return 0.48 * fine[i] + 0.22 * medium[i] + 0.12 * broad[i]
+      + 0.07 * Math.min(1, energy[i] * 7) + 0.11 * lower * structure;
+  });
+  const histogram = new Uint32Array(512);
+  for (const value of heights) histogram[Math.min(511, Math.floor(value * 511))]++;
+  const percentile = (fraction) => {
+    let count = 0;
+    for (let index = 0; index < histogram.length; index++) {
+      count += histogram[index];
+      if (count >= heights.length * fraction) return index / 511;
+    }
+    return 1;
+  };
+  const low = percentile(0.015), high = percentile(0.985);
+  const target = document.createElement("canvas");
+  target.width = width;
+  target.height = height;
+  const targetContext = target.getContext("2d");
+  const ramp = targetContext.createImageData(width, height);
+  for (let i = 0; i < heights.length; i++) {
+    const value = high - low < 0.005 ? 128 : ((heights[i] - low) / (high - low)) * 255;
+    ramp.data[i * 4] = ramp.data[i * 4 + 1] = ramp.data[i * 4 + 2] = value;
+    ramp.data[i * 4 + 3] = 255;
+  }
+  targetContext.putImageData(ramp, 0, 0);
+  return target;
+}
+
+const matchSize = 88;
+
+function readDepthSamples(depth, size) {
+  const image = document.createElement("canvas");
+  image.width = image.height = size;
+  const context = image.getContext("2d", { willReadFrequently: true });
+  context.drawImage(depth, 0, 0, size, size);
+  const rgba = context.getImageData(0, 0, size, size).data;
+  return Float32Array.from({ length: size * size }, (_, index) => rgba[index * 4] / 255);
+}
+
+function symmetryError(depth, axis) {
+  let difference = 0, mass = 0;
+  for (let y = 0; y < matchSize; y++) {
+    for (let x = 0; x < matchSize; x++) {
+      const reflection = axis === 0
+        ? y * matchSize + matchSize - 1 - x : (matchSize - 1 - y) * matchSize + x;
+      const a = Math.max(0, depth[y * matchSize + x] - 0.08);
+      const b = Math.max(0, depth[reflection] - 0.08);
+      difference += Math.abs(a - b);
+      mass += a + b;
+    }
+  }
+  return difference / Math.max(0.001, mass);
+}
+
+function cumulativeProfile(depth, axis, mirror) {
+  const bins = mirror ? matchSize / 2 : matchSize;
+  const profile = new Float32Array(bins);
+  for (let i = 0; i < depth.length; i++) {
+    let coordinate = axis === 0 ? i % matchSize : Math.floor(i / matchSize);
+    if (mirror) coordinate = Math.floor(Math.abs(coordinate - (bins - 0.5)));
+    const height = Math.max(0, depth[i] - 0.07);
+    profile[coordinate] += height ** 1.65;
+  }
+  return profileDistribution(profile);
+}
+
+function profileDistribution(profile) {
+  const bins = profile.length;
+  const floor = profile.reduce((sum, value) => sum + value, 0) / bins * 0.065 + 0.0001;
+  const cumulative = new Float64Array(bins + 1);
+  for (let i = 0; i < bins; i++) {
+    let weight = 0;
+    for (let offset = -2; offset <= 2; offset++) {
+      weight += (3 - Math.abs(offset)) * profile[Math.min(bins - 1, Math.max(0, i + offset))];
+    }
+    cumulative[i + 1] = cumulative[i] + floor + weight / 9;
+  }
+  return cumulative.map((value) => value / cumulative[bins]);
+}
+
+function axisMap(from, to, axis, mirror) {
+  const a = cumulativeProfile(from, axis, mirror), b = cumulativeProfile(to, axis, mirror);
+  const transport = profileMap(a, b);
+  return (coordinate) => {
+    const original = mirror ? Math.abs(2 * coordinate - 1) : coordinate;
+    const mapped = transport(original);
+    return mirror ? 0.5 + Math.sign(coordinate - 0.5) * mapped / 2 : mapped;
+  };
+}
+
+function profileMap(a, b) {
+  const bins = a.length - 1;
+  let target = 0;
+  const mapped = new Float32Array(bins + 1);
+  for (let source = 0; source <= bins; source++) {
+    while (target < bins - 1 && b[target + 1] < a[source]) target++;
+    mapped[source] = (target + (a[source] - b[target]) / (b[target + 1] - b[target])) / bins;
+  }
+  return (value) => {
+    const bin = Math.min(bins - 1, Math.floor(value * bins));
+    const fraction = value * bins - bin;
+    return mapped[bin] * (1 - fraction) + mapped[bin + 1] * fraction;
+  };
+}
+
+function radialProfile(depth) {
+  const bins = matchSize / 2;
+  const profile = new Float32Array(bins);
+  const aspect = outputWidth / outputHeight;
+  let variation = 0, mass = 0;
+  for (let bin = 0; bin < bins; bin++) {
+    const radius = 0.5 * (bin + 0.5) / bins;
+    const values = [];
+    for (let spoke = 0; spoke < 24; spoke++) {
+      const angle = 2 * Math.PI * spoke / 24;
+      const x = (0.5 + radius * Math.cos(angle)) * (matchSize - 1);
+      const y = (0.5 + radius * aspect * Math.sin(angle)) * (matchSize - 1);
+      const left = Math.floor(x), top = Math.floor(y);
+      const dx = x - left, dy = y - top, i = top * matchSize + left;
+      const a = depth[i] * (1 - dx) + depth[i + 1] * dx;
+      const b = depth[i + matchSize] * (1 - dx) + depth[i + matchSize + 1] * dx;
+      values.push(Math.max(0, a * (1 - dy) + b * dy - 0.08));
+    }
+    const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
+    variation += values.reduce((sum, value) => sum + Math.abs(value - mean), 0);
+    mass += mean * values.length;
+    profile[bin] = mean ** 1.65 * (bin + 0.5);
+  }
+  return { error: variation / Math.max(0.001, mass), distribution: profileDistribution(profile) };
+}
+
+function geometryField(from, to, symmetry) {
+  const xMap = axisMap(from, to, 0, symmetry[0]), yMap = axisMap(from, to, 1, symmetry[1]);
+  const local = symmetry.some(Boolean) ? null : smoothCorrespondence(matchDepth(from, to), matchDepth(to, from));
+  let radial;
+  if (symmetry.every(Boolean)) {
+    const a = radialProfile(from), b = radialProfile(to);
+    if (Math.max(a.error, b.error) < 0.27) radial = profileMap(a.distribution, b.distribution);
+  }
+  const field = new Float32Array(meshSize * meshSize * 2);
+  const size = meshSize - 1;
+  for (let y = 0; y <= size; y++) {
+    for (let x = 0; x <= size; x++) {
+      const u = x / size, v = y / size, i = (y * meshSize + x) * 2;
+      const globalX = xMap(u) - u, globalY = yMap(v) - v;
+      if (radial) {
+        const radius = 2 * Math.hypot(u - 0.5, (v - 0.5) * outputHeight / outputWidth);
+        const stretch = radius > 0 && radius < 1 ? radial(radius) / radius - 1 : 0;
+        field[i] = (u - 0.5) * stretch;
+        field[i + 1] = (v - 0.5) * stretch;
+      } else {
+        field[i] = local ? 0.82 * globalX + 0.18 * local[i] : globalX;
+        field[i + 1] = local ? 0.82 * globalY + 0.18 * local[i + 1] : globalY;
+      }
+    }
+  }
+  return field;
+}
+
+function structuralShift(from, to) {
+  function center(depth) {
+    let x = 0, y = 0, mass = 0;
+    for (let i = 0; i < depth.length; i++) {
+      const weight = Math.max(0, depth[i] - 0.13) ** 2;
+      mass += weight;
+      x += weight * (i % matchSize);
+      y += weight * Math.floor(i / matchSize);
+    }
+    return mass > 0.01 ? [x / mass, y / mass] : null;
+  }
+  const a = center(from), b = center(to);
+  if (!a || !b) return { dx: 0, dy: 0, confidence: 0 };
+  const bound = (step) => Math.max(-30, Math.min(30, Math.round(step)));
+  const dx = bound(b[0] - a[0]), dy = bound(b[1] - a[1]);
+  let unshifted = 0, aligned = 0;
+  for (let y = 0; y < matchSize; y += 2) {
+    for (let x = 0; x < matchSize; x += 2) {
+      const i = y * matchSize + x;
+      const tx = x + dx, ty = y + dy;
+      const target = tx >= 0 && tx < matchSize && ty >= 0 && ty < matchSize ? to[ty * matchSize + tx] : 0;
+      unshifted += (from[i] - to[i]) ** 2;
+      aligned += (from[i] - target) ** 2;
+    }
+  }
+  const improvement = (unshifted - aligned) / Math.max(0.001, unshifted);
+  return { dx, dy, confidence: Math.max(0, Math.min(1, (improvement - 0.12) / 0.66)) };
+}
+
+function matchDepth(from, to) {
+  const field = new Float32Array(meshSize * meshSize * 2);
+  const offsets = [-4, 0, 4].flatMap((y) => [-4, 0, 4].map((x) => y * matchSize + x));
+  const limit = matchSize - 6;
+  const shift = structuralShift(from, to);
+  const priorX = Math.round(shift.dx * shift.confidence);
+  const priorY = Math.round(shift.dy * shift.confidence);
+  const coherent = 0.81 * shift.confidence;
+  for (let row = 0; row < meshSize; row++) {
+    for (let col = 0; col < meshSize; col++) {
+      const x = Math.round(5 + (limit - 5) * col / (meshSize - 1));
+      const y = Math.round(5 + (limit - 5) * row / (meshSize - 1));
+      const origin = y * matchSize + x;
+      const values = offsets.map((offset) => from[origin + offset]);
+      const center = values[4];
+      const index = 2 * (row * meshSize + col);
+      if (Math.max(...values) - Math.min(...values) < 0.065) {
+        field[index] = coherent * shift.dx / (matchSize - 1);
+        field[index + 1] = coherent * shift.dy / (matchSize - 1);
+        continue;
+      }
+      let bestCost = Infinity, bestX = 0, bestY = 0;
+      const search = (dx, dy) => {
+        if (x + dx < 5 || x + dx > limit || y + dy < 5 || y + dy > limit) return;
+        const target = (y + dy) * matchSize + x + dx;
+        const targetCenter = to[target];
+        let cost = 0.000033 * ((dx - priorX) ** 2 + (dy - priorY) ** 2);
+        for (let i = 0; i < offsets.length; i++) {
+          const heightDifference = values[i] - to[target + offsets[i]];
+          const profileDifference = heightDifference - center + targetCenter;
+          cost += 0.07 * heightDifference * heightDifference + 0.14 * profileDifference * profileDifference;
+        }
+        if (cost < bestCost) {
+          bestCost = cost;
+          bestX = dx;
+          bestY = dy;
+        }
+      };
+      for (let dy = -16; dy <= 16; dy += 4) {
+        for (let dx = -16; dx <= 16; dx += 4) search(priorX + dx, priorY + dy);
+      }
+      const seedX = bestX, seedY = bestY;
+      for (let dy = -2; dy <= 2; dy++) {
+        for (let dx = -2; dx <= 2; dx++) search(seedX + dx, seedY + dy);
+      }
+      field[index] = Math.max(-0.4, Math.min(0.4, (coherent * shift.dx + (1 - coherent) * bestX) / (matchSize - 1)));
+      field[index + 1] = Math.max(-0.4, Math.min(0.4, (coherent * shift.dy + (1 - coherent) * bestY) / (matchSize - 1)));
+    }
+  }
+  return field;
+}
+
+function smoothCorrespondence(field, reverse) {
+  const smooth = new Float32Array(field.length);
+  const edge = meshSize - 1;
+  for (let y = 0; y <= edge; y++) {
+    for (let x = 0; x <= edge; x++) {
+      const index = 2 * (y * meshSize + x);
+      const bx = Math.min(edge, Math.max(0, Math.round(x + edge * field[index])));
+      const by = Math.min(edge, Math.max(0, Math.round(y + edge * field[index + 1])));
+      const opposite = 2 * (by * meshSize + bx);
+      const consistent = field[index] * reverse[opposite] + field[index + 1] * reverse[opposite + 1] < 0;
+      for (let axis = 0; axis < 2; axis++) {
+        const neighbors = [
+          2 * (y * meshSize + Math.max(0, x - 1)), 2 * (y * meshSize + Math.min(edge, x + 1)),
+          2 * (Math.max(0, y - 1) * meshSize + x), 2 * (Math.min(edge, y + 1) * meshSize + x),
+        ];
+        const average = neighbors.reduce((sum, i) => sum + field[i + axis], 0) / 4;
+        const paired = consistent ? (field[index + axis] - reverse[opposite + axis]) / 2 : field[index + axis] * 0.62;
+        const coordinate = axis === 0 ? x : y;
+        const taper = Math.min(1, coordinate / 3, (edge - coordinate) / 3);
+        smooth[index + axis] = (0.66 * paired + 0.34 * average) * taper;
+      }
+    }
+  }
+  return smooth;
+}
+
+function flowAt(field, x, y, axis) {
+  const edge = meshSize - 1;
+  const left = Math.min(edge - 1, Math.floor(x * edge));
+  const top = Math.min(edge - 1, Math.floor(y * edge));
+  const dx = x * edge - left, dy = y * edge - top;
+  const i = 2 * (top * meshSize + left) + axis;
+  const upper = (1 - dx) * field[i] + dx * field[i + 2];
+  const lower = (1 - dx) * field[i + 2 * meshSize] + dx * field[i + 2 * meshSize + 2];
+  return (1 - dy) * upper + dy * lower;
+}
+
+function inverseAxis(field, target, other, progress, axis) {
+  let low = 0, high = 1;
+  for (let i = 0; i < 12; i++) {
+    const p = (low + high) / 2;
+    const motion = axis === 0 ? flowAt(field, p, other, axis) : flowAt(field, other, p, axis);
+    if (p + progress * motion < target) low = p;
+    else high = p;
+  }
+  return (low + high) / 2;
+}
+
+function flowTexture(field) {
+  const image = document.createElement("canvas");
+  image.width = meshSize;
+  image.height = meshSize * morphSlices;
+  const context = image.getContext("2d");
+  const rgba = context.createImageData(image.width, image.height);
+  for (let slice = 0; slice < morphSlices; slice++) {
+    const t = slice / (morphSlices - 1);
+    for (let row = 0; row < meshSize; row++) {
+      for (let col = 0; col < meshSize; col++) {
+        const x = col / (meshSize - 1), y = row / (meshSize - 1);
+        let u = x, v = y;
+        if (slice) {
+          u = inverseAxis(field, x, v, t, 0);
+          v = inverseAxis(field, y, u, t, 1);
+          u = inverseAxis(field, x, v, t, 0);
+        }
+        const i = ((morphSlices - 1 - slice) * meshSize + row) * meshSize + col;
+        rgba.data[i * 4] = 128 + (u - x) * 317.5;
+        rgba.data[i * 4 + 1] = 128 - (v - y) * 317.5;
+        rgba.data[i * 4 + 3] = 255;
+      }
+    }
+  }
+  context.putImageData(rgba, 0, 0);
+  return image;
+}
+
+let correspondences = new WeakMap(), neutralFlow;
+
+function geometryPair(a, b) {
+  if (a === b) {
+    neutralFlow ??= flowTexture(new Float32Array(meshSize * meshSize * 2));
+    return [neutralFlow, neutralFlow];
+  }
+  let targets = correspondences.get(a);
+  if (!targets) {
+    targets = new WeakMap();
+    correspondences.set(a, targets);
+  }
+  if (!targets.has(b)) {
+    const depthA = readDepthSamples(a.depth, matchSize);
+    const depthB = readDepthSamples(b.depth, matchSize);
+    const symmetry = [0, 1].map((axis) => Math.max(symmetryError(depthA, axis), symmetryError(depthB, axis)) < 0.23);
+    const pair = [flowTexture(geometryField(depthA, depthB, symmetry)),
+      flowTexture(geometryField(depthB, depthA, symmetry))];
+    targets.set(b, pair);
+    if (!correspondences.has(b)) correspondences.set(b, new WeakMap());
+    correspondences.get(b).set(a, [pair[1], pair[0]]);
+  }
+  return targets.get(b);
+}
+
+let uniforms;
+const textureCache = new Map();
+let preparation = 0;
+let previousTime = performance.now(), depthTimer, pendingUploads = Promise.resolve();
+let cancelRecording;
+const percentage = (key) => Number($(key).value) / 100;
+const sequenceSteps = () => {
+  const count = Math.max(1, state.frames.length);
+  return count % 2 ? count : count / 2;
+};
+const duration = () => Number($("seconds").value) * sequenceSteps();
+const defaultZoomPeriod = 4;
+const zoomRate = () => percentage("zoom-speed") / defaultZoomPeriod;
+const formatZoom = (rate) => (rate * defaultZoomPeriod).toLocaleString("ru", { maximumFractionDigits: 3 }) + "×";
+const wrapCycle = (value) => value - Math.floor(value);
+
+function zoomCurve(progress) {
+  const harmonic = Number($("pace").value);
+  return harmonic
+    ? progress - 0.66 * Math.sin(2 * Math.PI * harmonic * progress) / (2 * Math.PI * harmonic)
+    : progress;
+}
+const rotationSpeed = () => Number($("rotation").value);
+const activeFrames = () => state.frames.length ? state.frames : [state.demo];
+
+function fitViewer() {
+  if (!canvas.width || !canvas.height) return;
+  const ratio = Math.min(stage.clientWidth / canvas.width, stage.clientHeight / canvas.height);
+  canvas.style.width = `${Math.floor(canvas.width * ratio)}px`;
+  canvas.style.height = `${Math.floor(canvas.height * ratio)}px`;
+}
+
+function updateDepth() {
+  for (const frame of activeFrames()) {
+    frame.depth = null;
+  }
+  correspondences = new WeakMap();
+  return prepareFrames();
+}
+
+function makeFrame(image, name) {
+  const limit = Math.min(outputHeight, gl.getParameter(gl.MAX_TEXTURE_SIZE));
+  const scale = Math.min(1, limit / Math.max(image.width, image.height));
+  const raw = document.createElement("canvas");
+  raw.width = Math.max(1, Math.round(image.width * scale));
+  raw.height = Math.max(1, Math.round(image.height * scale));
+  const c = raw.getContext("2d");
+  c.fillStyle = "#101014";
+  c.fillRect(0, 0, raw.width, raw.height);
+  c.drawImage(image, 0, 0, raw.width, raw.height);
+  const thumbnail = document.createElement("canvas");
+  thumbnail.width = thumbnail.height = 40;
+  const side = Math.min(raw.width, raw.height);
+  thumbnail.getContext("2d").drawImage(raw, (raw.width - side) / 2, (raw.height - side) / 2,
+    side, side, 0, 0, 40, 40);
+  return { raw, name, thumb: thumbnail.toDataURL(), frame: null, depth: null };
+}
+
+function normalizeFrame(frame) {
+  if (!frame.frame) {
+    const { raw } = frame;
+    const size = 1024;
+    const normalized = document.createElement("canvas");
+    normalized.width = normalized.height = size;
+    const c = normalized.getContext("2d", { willReadFrequently: true });
+    if ($("fit").value === "stretch") c.drawImage(raw, 0, 0, size, size);
+    else {
+      const side = Math.min(raw.width, raw.height);
+      c.drawImage(raw, (raw.width - side) / 2, (raw.height - side) / 2, side, side, 0, 0, size, size);
+    }
+    frame.frame = normalized;
+  }
+  if (!frame.depth) {
+    const reduced = document.createElement("canvas");
+    reduced.width = reduced.height = 512;
+    reduced.getContext("2d", { willReadFrequently: true }).drawImage(frame.frame, 0, 0);
+    frame.depth = estimate(reduced, percentage("smooth"));
+  }
+}
+
+function bindTexture(index, image) {
+  gl.activeTexture(gl.TEXTURE0 + index);
+  if (textureCache.has(image)) {
+    gl.bindTexture(gl.TEXTURE_2D, textureCache.get(image));
+    return;
+  }
+  textureCache.set(image, makeTexture(index));
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+  if (explicitLod && image.width === image.height && (image.width === 512 || image.width === 1024)) {
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  }
+}
+
+function pairInputs(a, b) {
+  return [a.frame, a.depth, b.frame, b.depth, ...geometryPair(a, b)];
+}
+
+async function prepareFrames() {
+  const current = ++preparation;
+  state.preparing = true;
+  $("video").disabled = true;
+  for (const texture of textureCache.values()) gl.deleteTexture(texture);
+  textureCache.clear();
+  state.pair = [];
+  const frames = activeFrames();
+  try {
+    for (const frame of frames) {
+      await new Promise((resume) => setTimeout(resume, 0));
+      if (current !== preparation) return;
+      normalizeFrame(frame);
+    }
+    for (const [i, frame] of frames.entries()) {
+      await new Promise((resume) => setTimeout(resume, 0));
+      if (current !== preparation) return;
+      const next = frames[(i + 1) % frames.length];
+      pairInputs(frame, next).forEach((image, slot) => bindTexture(slot, image));
+    }
+  } catch (error) {
+    console.error(error);
+    info("Не удалось подготовить переходы.", true);
+  } finally {
+    if (current === preparation) {
+      state.preparing = false;
+      $("video").disabled = false;
+      previousTime = performance.now();
+      draw();
+    }
+  }
+}
+
+function stepAt() {
+  const frames = activeFrames();
+  const step = wrapCycle(state.phase) * sequenceSteps();
+  const transition = frameTransition(step, frames.length);
+  const eased = transition.t * transition.t * (3 - 2 * transition.t);
+  const index = transition.index;
+  return { index, mix: eased, a: frames[index], b: frames[(index + 1) % frames.length] };
+}
+
+function frameTransition(step, count) {
+  if (count === 1) return { index: 0, t: 0 };
+  const leg = 2 * step;
+  const whole = Math.floor(leg);
+  return { index: whole % count, t: leg - whole };
+}
+
+function setRenderSize(full) {
+  const scale = full ? 1.25 : Number($("quality").value);
+  let width = outputWidth * scale, height = outputHeight * scale;
+  if (state.fullscreen && !full && stage.clientWidth && stage.clientHeight) {
+    const { clientWidth, clientHeight } = stage;
+    const limit = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+    const screenScale = Math.min(devicePixelRatio || 1, Math.sqrt(width * height / (clientWidth * clientHeight)),
+      limit / Math.max(clientWidth, clientHeight));
+    width = Math.max(2, Math.round(clientWidth * screenScale));
+    height = Math.max(2, Math.round(clientHeight * screenScale));
+  }
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
+    gl.viewport(0, 0, width, height);
+  }
+  fitViewer();
+}
+
+function updateFullscreen() {
+  const active = document.fullscreenElement === viewer || viewer.classList.contains("fullscreen-fallback");
+  if (state.fullscreen === active) return;
+  if (active) state.windowedView = state.view;
+  state.fullscreen = active;
+  $("fullscreen").setAttribute("aria-pressed", active);
+  $("fullscreen").title = active ? "Выйти из полноэкранного режима" : "Полноэкранный режим";
+  if (!state.recording) {
+    setRenderSize(false);
+    setView(active ? 0 : state.windowedView);
+  }
+}
+
+async function toggleFullscreen() {
+  if (state.fullscreen) {
+    if (document.fullscreenElement === viewer) await document.exitFullscreen();
+    else {
+      viewer.classList.remove("fullscreen-fallback");
+      updateFullscreen();
+    }
+    return;
+  }
+  try {
+    await viewer.requestFullscreen();
+  } catch {
+    viewer.classList.add("fullscreen-fallback");
+    updateFullscreen();
+  }
+}
+
+function updateMotionControls() {
+  $("classic-motion").setAttribute("aria-pressed", state.classicMotion);
+  speedSettings.forEach((key) => { $(key).disabled = state.classicMotion; });
+}
+
+function setupSequence() {
+  const frames = activeFrames();
+  for (const frame of frames) {
+    frame.frame = null;
+    frame.depth = null;
+  }
+  correspondences = new WeakMap();
+  state.pair = [];
+  state.active = -1;
+  setRenderSize(false);
+  updateRotationLabel();
+  return prepareFrames();
+}
+
+function renderList() {
+  const list = $("sequence");
+  list.hidden = !state.frames.length;
+  list.replaceChildren(...state.frames.map((frame, index) => {
+    const item = document.createElement("li");
+    const image = new Image();
+    image.src = frame.thumb;
+    image.alt = "";
+    const name = document.createElement("span");
+    name.className = "source-name";
+    name.textContent = name.title = frame.name;
+    item.append(image, name);
+    for (const [label, direction] of [["Выше", -1], ["Ниже", 1], ["Убрать", 0]]) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = label;
+      button.setAttribute("aria-label", `${label} — ${frame.name}`);
+      button.disabled = direction !== 0 && !state.frames[index + direction];
+      button.onclick = () => {
+        if (direction) {
+          [state.frames[index], state.frames[index + direction]] =
+            [state.frames[index + direction], state.frames[index]];
+        } else state.frames.splice(index, 1);
+        state.phase = 0;
+        renderList();
+        setupSequence();
+        list.querySelectorAll("li")[Math.min(index, state.frames.length - 1)]?.querySelector("button:not(:disabled)")?.focus();
+      };
+      item.append(button);
+    }
+    return item;
+  }));
+}
+
+function updateRotationLabel() {
+  const speed = rotationSpeed();
+  const sign = speed > 0 ? "+" : speed < 0 ? "−" : "";
+  const formatted = `${sign}${Math.abs(speed)}`;
+  $("rotation-value").value = `${formatted}°/с`;
+  $("rotation").setAttribute("aria-valuetext",
+    speed === 0 ? "Вращение выключено" : `${formatted} градусов в секунду`);
+}
+
+function updateSliderLabel(key) {
+  if (key === "zoom-speed") {
+    $("zoom-speed-value").value = formatZoom(zoomRate());
+    return;
+  }
+  if (key === "exposure") {
+    const value = percentage(key);
+    $("exposure-value").value = value.toLocaleString("ru", { maximumFractionDigits: 2, signDisplay: "exceptZero" }) + " EV";
+    return;
+  }
+  const unit = key === "seconds" ? " с" : key === "tunnel-angle" ? "°" : speedSettings.includes(key) ? "×" : "%";
+  $(`${key}-value`).value = $(key).value.replace(".", ",") + unit;
+}
+
+function saveSettings() {
+  const values = Object.fromEntries(
+    [...sliderSettings, ...selectSettings, "rotation"].map((key) => [key, $(key).value])
+  );
+  const openSections = Object.fromEntries(
+    Array.from(document.querySelectorAll(".settings details"), (section) => [section.id, section.open])
+  );
+  try {
+    localStorage.setItem(settingsKey, JSON.stringify({
+      values, invert: $("invert").checked, animate: $("animate-surface").checked,
+      classicMotion: state.classicMotion, openSections,
+    }));
+  } catch {
+    // The controls still work if access to browser storage is restricted.
+  }
+}
+
+function restoreSettings() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(settingsKey));
+    if (saved?.values) {
+      for (const key of [...sliderSettings, "rotation"]) {
+        const value = saved.values[key];
+        if (typeof value === "string" && value !== "" && Number.isFinite(Number(value))) $(key).value = value;
+      }
+      for (const key of selectSettings) {
+        const value = saved.values[key];
+        if (Array.from($(key).options).some((option) => option.value === value)) $(key).value = value;
+      }
+      if (typeof saved.invert === "boolean") $("invert").checked = saved.invert;
+      if (typeof saved.animate === "boolean") $("animate-surface").checked = saved.animate;
+      state.classicMotion = saved.classicMotion === true;
+      const panels = Array.isArray(saved.openSections)
+        ? Object.fromEntries(["geometry-panel", "depth-panel", "light-panel"]
+          .map((id, index) => [id, saved.openSections[index]]))
+        : saved.openSections;
+      if (panels) {
+        document.querySelectorAll(".settings details").forEach((section) => {
+          section.open = panels[section.id] === true;
+        });
+      }
+    }
+  } catch {
+    // Ignore unavailable or malformed storage and use the HTML defaults.
+  }
+  sliderSettings.forEach(updateSliderLabel);
+  updateRotationLabel();
+  updateMotionControls();
+}
+
+function draw() {
+  if (!state.demo || state.preparing) return;
+  useProgram(sceneProgram.program, sceneProgram.position);
+  const seconds = duration();
+  const { index, mix, a, b } = stepAt();
+  if (state.pair[0] !== a || state.pair[1] !== b) {
+    normalizeFrame(a);
+    if (a !== b) normalizeFrame(b);
+    for (const [slot, image] of pairInputs(a, b).entries()) bindTexture(slot, image);
+    state.pair = [a, b];
+  }
+  if (state.active !== index) {
+    state.active = index;
+    const name = a === b ? a.name : `${a.name} → ${b.name}`;
+    $("filename").textContent = $("filename").title = name;
+    Array.from($("sequence").children).forEach((item, i) => item.setAttribute("aria-current", i === index));
+  }
+  const zoomPhase = zoomCurve(state.zoomPhase);
+  const angle = state.angle * Math.PI / 180;
+  const cosine = Math.cos(angle), sine = Math.sin(angle), aspect = canvas.width / canvas.height;
+  gl.uniform2f(uniforms.rotation, cosine, sine);
+  gl.uniform1f(uniforms.aspect, aspect);
+  gl.uniform1f(uniforms.frameHeight, canvas.height);
+  gl.uniform1f(uniforms.keyStrength, percentage("light"));
+  gl.uniform1f(uniforms.glowStrength, percentage("glow"));
+  gl.uniform1i(uniforms.material, Number($("material").value));
+  gl.uniform3f(uniforms.surfaceSpeeds, ...speedSettings.map((key) => Number($(key).value)));
+  gl.uniform1i(uniforms.classicMotion, Number(state.classicMotion));
+  const count = state.fullscreen && !state.recording ? Number($("tunnel-count").value) : 0;
+  gl.uniform1i(uniforms.tunnelCount, count);
+  gl.uniform3f(uniforms.columnTour, ...(state.columnTour || [-1, 0, 0]));
+  if (count) {
+    const angleLimit = Number($("tunnel-angle").value) * Math.PI / 180;
+    const spacing = 2 * angleLimit / (count - 1);
+    gl.uniform2f(uniforms.branchGap, Math.sin(spacing), Math.cos(spacing));
+    const axes = new Float32Array(10);
+    for (let index = 0; index < count; index++) {
+      const angle = (2 * index / (count - 1) - 1) * angleLimit;
+      axes[2 * index] = Math.cos(angle);
+      axes[2 * index + 1] = Math.sin(angle);
+    }
+    gl.uniform2fv(uniforms["tunnelAxes[0]"], axes);
+  }
+  gl.uniform1i(uniforms.hasArtwork, state.frames.length > 0 ? 1 : 0);
+  gl.uniform1f(uniforms.phase, zoomPhase);
+  for (const [uniform, input] of [["amount", "strength"], ["ratio", "ratio"], ["morph", "morph"],
+    ["passage", "passage"], ["vaultRelief", "vault-relief"]]) gl.uniform1f(uniforms[uniform], percentage(input));
+  gl.uniform1f(uniforms.blend, mix);
+  gl.uniform1i(uniforms.animateSurface, $("animate-surface").checked ? 1 : 0);
+  gl.uniform1i(uniforms.view, state.view);
+  gl.uniform1i(uniforms.invert, $("invert").checked ? 1 : 0);
+  const useGlow = state.view <= 1 && percentage("glow") > 0 && prepareBloom(canvas.width, canvas.height);
+  const colorGrade = ["contrast", "saturation", "exposure"].map(percentage);
+  gl.uniform3f(uniforms.colorGrade, ...colorGrade);
+  gl.uniform1i(uniforms.bloomPass, Number(useGlow));
+  if (!useGlow) gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  if (useGlow) compositeGlow(colorGrade);
+  const timeline = Math.min(1000, Math.round(state.phase * 1000));
+  if (Number($("timeline").value) !== timeline) $("timeline").value = timeline;
+  const time = (value) => `${Math.floor(value / 60)}:${String(Math.floor(value) % 60).padStart(2, "0")}`;
+  const clock = `${time(state.phase * seconds)} / ${time(seconds)}`;
+  if ($("clock").textContent !== clock) $("clock").textContent = clock;
+}
+
+function tick(now) {
+  const elapsed = Math.max(0, now - previousTime);
+  previousTime = now;
+  if (state.playing && state.view !== 2 && !state.recording && !state.preparing) {
+    const seconds = Math.min(75, elapsed) / 1000;
+    state.phase = wrapCycle(state.phase + seconds / duration());
+    state.zoomPhase = wrapCycle(state.zoomPhase + zoomRate() * seconds);
+    state.angle = (state.angle + rotationSpeed() * seconds) % 360;
+    draw();
+  }
+  requestAnimationFrame(tick);
+}
+
+function setView(view) {
+  state.view = view;
+  for (const button of document.querySelectorAll("[data-view]")) {
+    button.setAttribute("aria-pressed", Number(button.dataset.view) === view);
+  }
+  draw();
+}
+
+function setPlaying(playing) {
+  state.playing = playing;
+  $("play").classList.toggle("paused", !playing);
+  $("play").title = playing ? "Пауза" : "Воспроизвести";
+  $("play").setAttribute("aria-label", $("play").title);
+}
+
+function openImages(blobs, fallbackName) {
+  if (state.recording) return;
+  const items = Array.from(blobs);
+  pendingUploads = pendingUploads.then(async () => {
+    if (!items.length || state.recording) return;
+    const capacity = maxImages - state.frames.length;
+    if (!capacity) {
+      info(`В цепочке может быть до ${maxImages} изображений.`, true);
+      return;
+    }
+    info("Вычисляю глубину…");
+    let failed = 0;
+    const incoming = [];
+    for (const blob of items.slice(0, capacity)) {
+      try {
+        const image = await createImageBitmap(blob);
+        try {
+          incoming.push(makeFrame(image, fallbackName || blob.name || "Изображение"));
+        } finally {
+          image.close();
+        }
+      } catch {
+        failed++;
+      }
+    }
+    if (incoming.length && !state.recording) {
+      state.frames.push(...incoming);
+      state.phase = 0;
+      renderList();
+      await setupSequence();
+      setView(0);
+    }
+    if (failed) info(`Не удалось открыть ${failed} из выбранных файлов.`, true);
+    else if (items.length > capacity) info(`В цепочке может быть до ${maxImages} изображений.`);
+    else info();
+  }).catch((error) => {
+    console.error(error);
+    info("Не удалось добавить изображения.", true);
+  });
+  return pendingUploads;
+}
+
+async function readClipboard() {
+  if (state.recording) return;
+  try {
+    if (!navigator.clipboard?.read) throw new Error("Clipboard unavailable");
+    const entries = await navigator.clipboard.read();
+    const images = [];
+    for (const entry of entries) {
+      const type = entry.types.find((value) => value.startsWith("image/"));
+      if (type) images.push(await entry.getType(type));
+    }
+    if (images.length) await openImages(images, "Из буфера");
+    else info("В буфере нет изображения.", true);
+  } catch {
+    info(`Нажмите ${$("shortcut").textContent}, чтобы вставить изображение.`);
+  }
+}
+
+function exportTiming(step, imageCount, zoom, rotation) {
+  const seconds = step * (imageCount > 1 ? imageCount / 2 : 1);
+  const closedRate = (rate, period) => rate
+    ? Math.sign(rate) * Math.max(1, Math.round(Math.abs(rate) * seconds / period)) * period / seconds
+    : 0;
+  return { seconds, zoom: closedRate(zoom, 1), rotation: imageCount ? closedRate(rotation, 360) : 0 };
+}
+
+function columnApproach(progress) {
+  const t = Math.min(1, Math.min(progress, 1 - progress) / 0.43);
+  return t * t * t * (t * (6 * t - 15) + 10);
+}
+
+async function chooseVideoFile(name) {
+  if (typeof window.showSaveFilePicker !== "function") return null;
+  try {
+    return await window.showSaveFilePicker({
+      suggestedName: name,
+      startIn: "desktop",
+      types: [{ description: "Видео MP4", accept: { "video/mp4": [".mp4"] } }],
+    });
+  } catch (error) {
+    if (error.name !== "AbortError") console.warn("The save dialog was unavailable", error);
+    return null;
+  }
+}
+
+function offerVideo(blob, name) {
+  const link = $("export-file");
+  if (link.hasAttribute("href")) URL.revokeObjectURL(link.href);
+  link.download = name;
+  link.href = URL.createObjectURL(blob);
+  link.hidden = false;
+}
+
+async function videoEncoderConfig() {
+  for (const [framerate, profiles] of [
+    [60, ["avc1.64002a", "avc1.4d002a", "avc1.42002a"]],
+    [24, ["avc1.640028", "avc1.4d0028", "avc1.420028"]],
+  ]) {
+    for (const codec of profiles) {
+      const config = {
+        codec, width: outputWidth, height: outputHeight, framerate,
+        bitrate: framerate === 60 ? 30000000 : 22000000, latencyMode: "realtime",
+        avc: { format: "avc" },
+      };
+      if ((await VideoEncoder.isConfigSupported(config)).supported) return config;
+    }
+  }
+  throw new Error("H.264 encoding is unavailable");
+}
+
+async function downloadVideo() {
+  if (state.recording) {
+    cancelRecording?.();
+    return;
+  }
+  if (state.preparing) return;
+  if (typeof VideoEncoder === "undefined" || typeof VideoFrame === "undefined") {
+    info("Для покадрового экспорта MP4 откройте DM3 в Chrome или Edge с поддержкой WebCodecs.", true);
+    return;
+  }
+  const savedPhase = state.phase, savedZoomPhase = state.zoomPhase, savedView = state.view, savedAngle = state.angle;
+  const exportMode = $("export-mode").value;
+  const sequenceSeconds = duration();
+  const requestedZoom = zoomRate(), requestedRotation = state.frames.length ? rotationSpeed() : 0;
+  const { seconds, zoom, rotation } = exportTiming(
+    Number($("seconds").value), state.frames.length, requestedZoom, requestedRotation
+  );
+  const length = seconds.toLocaleString("ru", { maximumFractionDigits: 3 }) + " с";
+  const adjustments = [];
+  if (Math.abs(zoom - requestedZoom) > 0.000001) adjustments.push(`зум ${formatZoom(zoom)}`);
+  if (Math.abs(rotation - requestedRotation) > 0.000001) {
+    adjustments.push(`вращение ${rotation.toLocaleString("ru", { maximumFractionDigits: 2 })}°/с`);
+  }
+  const durationSummary = `Один цикл · ${length}${adjustments.length ? ` · ${adjustments.join(", ")}` : ""}`;
+  const name = "dm3-loop.mp4";
+  const video = $("video");
+  const controls = [...document.querySelectorAll("button:not(#video), input, select")];
+  const disabled = controls.map((element) => element.disabled);
+  let encoder, stream;
+  let cancelled = false;
+  state.recording = true;
+  cancelRecording = () => { cancelled = true; };
+  video.textContent = "Отменить рендер";
+  controls.forEach((element) => { element.disabled = true; });
+  info(durationSummary);
+  try {
+    const file = await chooseVideoFile(name);
+    if (cancelled) return;
+    const config = await videoEncoderConfig();
+    if (cancelled) return;
+    const fps = config.framerate, frameCount = Math.round(seconds * fps);
+    const loopSummary = `${durationSummary} · ${fps} кадр/с`;
+    state.columnTour = exportMode === "column" ? [zoomCurve(savedZoomPhase), 0, 0] : null;
+    setRenderSize(true);
+    setView(0);
+    const exportCanvas = document.createElement("canvas");
+    exportCanvas.width = outputWidth;
+    exportCanvas.height = outputHeight;
+    const exportContext = exportCanvas.getContext("2d", { alpha: false });
+    exportContext.imageSmoothingQuality = "high";
+    let codecError, lastTimestamp = -1, payloadLength = 0;
+    const chunks = [];
+    const track = { sizes: [], keyframes: [], description: null, width: outputWidth, height: outputHeight,
+      timescale: fps, sampleDuration: 1 };
+    encoder = new VideoEncoder({
+      output(chunk, metadata) {
+        if (chunk.timestamp <= lastTimestamp) {
+          codecError = new Error("The encoder returned a frame out of order");
+          return;
+        }
+        lastTimestamp = chunk.timestamp;
+        if (metadata?.decoderConfig?.description) {
+          track.description = new Uint8Array(metadata.decoderConfig.description).slice();
+        }
+        const bytes = new Uint8Array(chunk.byteLength);
+        chunk.copyTo(bytes);
+        chunks.push(bytes);
+        payloadLength += bytes.byteLength;
+        track.sizes.push(bytes.byteLength);
+        if (chunk.type === "key") track.keyframes.push(track.sizes.length);
+      },
+      error(error) { codecError = error; },
+    });
+    encoder.configure(config);
+    const keyInterval = Math.max(1, Math.round(2 * fps));
+    for (let index = 0; index < frameCount - 1 && !cancelled; index++) {
+      if (codecError) throw codecError;
+      const progress = index / (frameCount - 1);
+      const time = seconds * progress;
+      state.phase = wrapCycle(savedPhase + time / sequenceSeconds);
+      state.zoomPhase = wrapCycle(savedZoomPhase + zoom * time);
+      state.angle = (savedAngle + rotation * time) % 360;
+      if (state.columnTour) {
+        state.columnTour[1] = columnApproach(progress);
+        state.columnTour[2] = progress;
+      }
+      draw();
+      gl.flush();
+      exportContext.drawImage(canvas, 0, 0, outputWidth, outputHeight);
+      const current = Math.round(index * 1e6 / fps);
+      const next = Math.round((index + 1) * 1e6 / fps);
+      const frame = new VideoFrame(exportCanvas, { timestamp: current, duration: next - current });
+      try {
+        encoder.encode(frame, { keyFrame: index % keyInterval === 0 });
+      } finally {
+        frame.close();
+      }
+      if (index % 4 === 0 || encoder.encodeQueueSize > 4) {
+        if (encoder.encodeQueueSize > 4) await encoder.flush();
+        info(`Рендер · ${index + 1} из ${frameCount} кадров · ${loopSummary}`);
+        await new Promise((resume) => setTimeout(resume, 0));
+      }
+    }
+    if (!cancelled) {
+      await encoder.flush();
+      if (codecError) throw codecError;
+      if (track.sizes.length !== frameCount - 1 || track.keyframes[0] !== 1) {
+        throw new Error("The encoder did not return the full tour");
+      }
+      if (cancelled) return;
+      // Repeat the opening IDR so the last decoded image is pixel-identical.
+      chunks.push(chunks[0]);
+      track.sizes.push(track.sizes[0]);
+      track.keyframes.push(frameCount);
+      payloadLength += track.sizes[0];
+      cancelRecording = null;
+      const blob = Mp4.video(chunks, track, payloadLength);
+      offerVideo(blob, name);
+      if (file) {
+        try {
+          stream = await file.createWritable();
+          await stream.write(blob);
+          await stream.close();
+          stream = null;
+          info(`Сохранено · ${file.name} · ${loopSummary}`);
+        } catch (error) {
+          console.warn("Unable to save to the selected file", error);
+          info(`Не удалось записать файл в выбранную папку. MP4 готов к скачиванию. ${loopSummary}`, true);
+        }
+      } else {
+        info(`MP4 готов к скачиванию · ${loopSummary}`);
+      }
+    }
+  } catch (error) {
+    if (error.name === "AbortError") cancelled = true;
+    else {
+      console.error(error);
+      info("Не удалось экспортировать H.264. Попробуйте Chrome или Edge с аппаратным ускорением.", true);
+    }
+  } finally {
+    if (encoder && encoder.state !== "closed") encoder.close();
+    if (stream) await stream.abort().catch(() => {});
+    if (cancelled) info("Запись отменена.");
+    controls.forEach((element, index) => { element.disabled = disabled[index]; });
+    state.recording = false;
+    cancelRecording = null;
+    video.textContent = videoLabel;
+    state.phase = savedPhase;
+    state.zoomPhase = savedZoomPhase;
+    state.angle = savedAngle;
+    state.columnTour = null;
+    setRenderSize(false);
+    setView(savedView);
+  }
+}
+
+function bindControls() {
+  if (/Mac|iPad|iPhone/.test(navigator.platform)) $("shortcut").textContent = "⌘ V";
+  $("upload").onclick = () => $("file").click();
+  $("drop").onclick = () => $("file").click();
+  $("file").onchange = (event) => {
+    openImages(event.target.files);
+    event.target.value = "";
+  };
+  $("clipboard").onclick = readClipboard;
+  window.addEventListener("paste", (event) => {
+    const files = Array.from(event.clipboardData?.items || [])
+      .filter((item) => item.kind === "file" && item.type.startsWith("image/"))
+      .map((item) => item.getAsFile()).filter(Boolean);
+    if (files.length) {
+      event.preventDefault();
+      openImages(files, "Из буфера");
+    }
+  });
+  window.addEventListener("dragover", (event) => {
+    if (!event.dataTransfer?.types.includes("Files")) return;
+    event.preventDefault();
+    if (!state.recording) $("drop").hidden = false;
+  });
+  window.addEventListener("dragleave", (event) => {
+    if (!event.relatedTarget) $("drop").hidden = true;
+  });
+  window.addEventListener("drop", (event) => {
+    event.preventDefault();
+    $("drop").hidden = true;
+    if (event.dataTransfer?.files.length) openImages(event.dataTransfer.files);
+  });
+  document.querySelectorAll("[data-view]").forEach((button) => {
+    button.onclick = () => setView(Number(button.dataset.view));
+  });
+  for (const key of ["pace", "invert", "animate-surface", "material", "tunnel-count"]) {
+    $(key).onchange = () => {
+      saveSettings();
+      draw();
+    };
+  }
+  $("classic-motion").onclick = () => {
+    state.classicMotion = !state.classicMotion;
+    if (state.classicMotion) $("animate-surface").checked = true;
+    updateMotionControls();
+    saveSettings();
+    draw();
+  };
+  $("fullscreen").onclick = toggleFullscreen;
+  document.addEventListener("fullscreenchange", updateFullscreen);
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && viewer.classList.contains("fullscreen-fallback")) {
+      viewer.classList.remove("fullscreen-fallback");
+      updateFullscreen();
+    }
+  });
+  $("fit").onchange = () => {
+    saveSettings();
+    setupSequence();
+  };
+  $("quality").onchange = () => {
+    saveSettings();
+    setRenderSize(false);
+    draw();
+  };
+  document.querySelectorAll(".settings details").forEach((section) => {
+    section.addEventListener("toggle", saveSettings);
+  });
+  $("rotation").oninput = () => {
+    updateRotationLabel();
+    saveSettings();
+    draw();
+  };
+  for (const key of sliderSettings) {
+    $(key).oninput = () => {
+      updateSliderLabel(key);
+      saveSettings();
+      if (key === "smooth") {
+        clearTimeout(depthTimer);
+        depthTimer = setTimeout(updateDepth, 90);
+      }
+      draw();
+    };
+  }
+  $("play").onclick = () => {
+    if (state.view !== 0) setView(0);
+    setPlaying(!state.playing);
+  };
+  $("timeline").oninput = () => {
+    setPlaying(false);
+    const position = Number($("timeline").value) / 1000;
+    const elapsed = (position - state.phase) * duration();
+    state.phase = position;
+    state.zoomPhase = wrapCycle(state.zoomPhase + zoomRate() * elapsed);
+    state.angle = (state.angle + rotationSpeed() * elapsed) % 360;
+    setView(0);
+  };
+  $("video").onclick = downloadVideo;
+  $("export-mode").onchange = saveSettings;
+  new ResizeObserver(() => {
+    if (state.fullscreen && !state.recording) {
+      setRenderSize(false);
+      draw();
+    } else fitViewer();
+  }).observe(stage);
+  canvas.addEventListener("webglcontextlost", (event) => {
+    event.preventDefault();
+    setPlaying(false);
+    info("Графический контекст прерван. Обновите страницу, чтобы продолжить.", true);
+  });
+}
+
+try {
+  if (!gl) throw new Error("WebGL unavailable");
+  uniforms = shaderProgram();
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  gl.uniform1i(uniforms.picture, 0);
+  gl.uniform1i(uniforms.depthMap, 1);
+  gl.uniform1i(uniforms.nextPicture, 2);
+  gl.uniform1i(uniforms.nextDepth, 3);
+  gl.uniform1i(uniforms.forwardFlow, 4);
+  gl.uniform1i(uniforms.backwardFlow, 5);
+  restoreSettings();
+  bindControls();
+  setPlaying(state.playing);
+  const gray = document.createElement("canvas");
+  gray.width = gray.height = 32;
+  const context = gray.getContext("2d");
+  context.fillStyle = "#878787";
+  context.fillRect(0, 0, 32, 32);
+  state.demo = makeFrame(gray, "Серый коридор");
+  setupSequence();
+  requestAnimationFrame(tick);
+} catch (error) {
+  console.error(error);
+  info("Не удалось запустить WebGL. Откройте сайт в браузере с аппаратным ускорением.", true);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+// One entry per card. Keep restricted destinations outside this directory.
+const toolCatalog = [
+  {
+    id:'spectral-donor', name:'spectral_donor',
+    description:'Give one sound the tone of another while keeping its rhythm and attack.',
+    actions:[['Download v0.3 · Windows x64','spectral-donor.zip']],
+    notes:[
+      ['Install','Close your DAW and copy the entire spectral_donor.vst3 folder into C:\\Program Files\\Common Files\\VST3. Reopen your DAW and rescan plug-ins. The standalone app runs directly from the extracted folder.'],
+      ['Route two sounds','Insert the plug-in on the source track. Send another track to its sidechain as the donor. Start in Smooth mode and turn up Intensity. The donor shapes the sound without playing through the output.'],
+      ['Shape the transfer','Choose Detailed for fine texture or Formant for vocal resonances. Adjust Spectral Smoothing for detail and Time Smoothing for movement. Use Freeze to hold a single moment of the donor.'],
+      ['Balance the result','Restore punch with Transients and Dynamics. Reduce Contrast if the sound gets harsh. Blend with Mix and adjust Out. Double-click a control to reset it.']
+    ]
+  },
+  {
+    id:'pseazy',name:'PSeazy',locked:true,
+    description:'Turn Photoshop screen recordings into vertical reels that follow your canvas.',
+    actions:[['Windows x64 · RAR','pseazy-win'],['macOS · ZIP','pseazy-mac']],
+    notes:[['Version 1.0','Extract the archive first. Follow the included setup guide for your system. The macOS package includes launch and build scripts.']]
+  },
+  {
+    id:'spine',name:'Spine',locked:true,
+    description:'Draw with repeating shapes. Turn your own images into custom brushes.',
+    actions:[['Launch Spine 1.0','spine'],['Download brushes · RAR','spine-brushes']],
+    notes:[['Custom shapes','Open the brush preview at the top of the menu. Choose a PNG from the extracted brush pack or use your own image.']]
+  },
+  {
+    id:'zum',name:'Zum',locked:true,
+    description:'Build an infinite zoom from layers of images and steer it in real time.',
+    actions:[['Launch Zum','zum'],['Download assets · RAR','zum-brushes']],
+    notes:[['Getting started','Extract the asset pack or bring your own images. Load them into Zum, set the zoom center and choose a direction.']]
+  },
+  {
+    id:'projects',name:'Project Files',locked:true,
+    description:'Explore two layered Photoshop files and an Ableton Live set with stems.',
+    actions:[['Spina · PSD','spina'],['Red and Not Red · PSD','red'],['Self Referential · Live set + stems','self']]
+  },
+  {
+    id:'tutorials',name:'Tutorials',
+    description:'Watch full studio sessions and Photoshop tutorials on collage, type and texture.',
+    actions:[
+      ['Photoshop collage · 2 hours','oOyYHmkOrfA','public'],
+      ['Glass emboss with displacement maps','glass'],
+      ['Typography for a music poster','6-PDz3r91_Y','public'],
+      ...['2026-03-06','2025-12-04','2025-11-04','2025-10-30','2025-10-09','2025-10-06',
+        '2025-09-28','2025-09-24','2025-09-22-A','2025-09-22-B'].map(date =>
+        ['Full process · '+date,'process-'+date])
+    ]
+  }
+]
+
+function showTools(slug, ownerFiles=null) {
+  const tools=document.getElementById('toys')
+  const page=document.getElementById('tool-page')
+  const visual=document.getElementById('tool-visual')
+  const item=toolCatalog.find(t=>t.id===slug)
+  const owner=location.protocol==='file:' && ownerFiles
+  const base=owner?'../exhibition/docs/tools/':'tools/'
+  function preview(t) {
+    const img=new Image()
+    img.src=base+t.id+'.webp'
+    img.alt=''
+    img.className='sample-art'
+    if(!t.locked || owner) return img
+    const wrap=document.createElement('div')
+    wrap.className='member-preview'
+    const sign=document.createElement('strong')
+    sign.innerHTML='Available to Patreon<br>members only'
+    wrap.append(img,sign)
+    return wrap
+  }
+  tools.hidden=!!item
+  page.hidden=!item
+  visual.replaceChildren()
+  if(!item) {
+    if(!tools.childElementCount) for(const t of toolCatalog) {
+      const card=document.createElement('a')
+      card.href='#tools/'+t.id
+      card.className='tool-sample'
+      const name=document.createElement('h2'), description=document.createElement('p')
+      name.textContent=t.name
+      description.textContent=t.description
+      card.append(preview(t),name,description)
+      tools.append(card)
+    }
+    window.scrollTo(0,history.state?.toolsY || 0)
+    return
+  }
+  visual.append(preview(item))
+  document.getElementById('tool-name').textContent=item.name
+  document.getElementById('tool-description').textContent=item.description
+  const list=document.getElementById('tool-actions')
+  list.replaceChildren()
+  for(const [label,key,access] of item.actions) {
+    const free=access==='public' || item.id==='spectral-donor'
+    const link=document.createElement('a')
+    link.textContent=label
+    if(!free && !owner && !item.locked) {
+      const lock=document.createElement('span')
+      lock.textContent=key.startsWith('process-2025-09-22')?'Full Acess':'Patreon'
+      link.append(lock)
+    } else if(key==='self' && !owner) {
+      const tier=document.createElement('span')
+      tier.textContent='Full Acess'
+      link.append(tier)
+    }
+    if(item.id==='spectral-donor') {
+      link.href=base+key
+      link.download='spectral_donor-0.3.0-windows-x64.zip'
+      // Older running instances of preview.mjs do not serve ZIP files.
+      if(!owner && local) fetch(link.href,{method:'HEAD'}).then(response=>{
+        if(response.status!==404) return
+        link.removeAttribute('download')
+        link.href='https://www.patreon.com/file?h=169971206&m=748049588'
+        link.textContent='Download v0.3 · Windows x64 via Patreon ↗'
+      }).catch(()=>{})
+    } else if(item.id==='tutorials' && (free || owner)) {
+      const id=free?key:owner[key]
+      link.href='https://www.youtube.com/watch?v='+id
+      link.target='_blank'
+      link.rel='noopener'
+      const recording=owner && owner.recordings?.[key]
+      if(recording) link.href=recording
+      if(owner) {
+        const source=document.createElement('span')
+        source.textContent=recording?'Local video':'YouTube ↗'
+        link.append(source)
+      }
+      if(!owner || recording) link.onclick=event=>{
+        if(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+        event.preventDefault()
+        const video=document.createElement(recording?'video':'iframe')
+        video.title=label
+        video.allowFullscreen=true
+        video.referrerPolicy='strict-origin-when-cross-origin'
+        if(recording) {
+          video.controls=true
+          video.src=recording
+          video.preload='metadata'
+        } else video.src='https://www.youtube-nocookie.com/embed/'+id
+        visual.replaceChildren(video)
+        const external=document.createElement('a')
+        external.href='https://www.youtube.com/watch?v='+id
+        external.target='_blank'
+        external.rel='noopener'
+        external.textContent='Watch on YouTube ↗'
+        visual.append(external)
+        visual.scrollIntoView({block:'nearest'})
+      }
+    } else if(owner) {
+      link.href=owner[key]
+      if(key!=='spine' && key!=='zum') link.download=''
+    } else if(authOrigin) {
+      link.href=authOrigin+'/library/'+key
+    } else {
+      const button=document.createElement('button')
+      button.append(...link.childNodes)
+      button.onclick=()=>show('Patreon members','Member access is unavailable in this preview.')
+      list.append(button)
+      continue
+    }
+    list.append(link)
+  }
+  for(const [name,text] of item.notes||[]) {
+    const note=document.createElement('details')
+    const summary=document.createElement('summary'), p=document.createElement('p')
+    summary.textContent=name
+    p.textContent=text
+    note.append(summary,p)
+    list.append(note)
+  }
+}
