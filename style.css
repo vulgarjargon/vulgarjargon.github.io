@@ -79,51 +79,24 @@ article[hidden] + article {margin-top:0}
   --head:10.2cqw;
 }
 body {isolation:isolate;position:relative;container-type:inline-size;max-width:var(--page);margin-inline:auto}
-body::before, body::after {
-  content:""; position:fixed; inset:0; pointer-events:none; z-index:-1;
-}
-body::before {
+/* One fixed glass surface, including behind the pinned navigation. */
+body::before,header::before {
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
   background:
-    linear-gradient(180deg,#1c1d2024,transparent 24%,#150f0e26 72%,#08090ac2),
-    url("assets/glass.webp") center 19% / 100% max(100%,94vw) no-repeat;
+    linear-gradient(90deg,#09060638,transparent 18% 82%,#09060638),
+    linear-gradient(#1513134d,#151212a6 36%,#0d0b0bd9),
+    url("assets/glass.webp") center 19% / cover no-repeat;
 }
-body::after {
-  background:#100e0d; opacity:0; transition:opacity .25s ease;
+header::before {
+  mask-image:linear-gradient(#000 calc(var(--head) * .77),transparent var(--head));
 }
-body:has(.reading:not([hidden]))::after {opacity:.79}
-body:has(:is(#toys,#tool-page):not([hidden]))::after {opacity:.71}
-body:has(#gallery:not([hidden]))::after {opacity:.26}
-
-.reading {--ink:#ffa099}
-
-/* One coordinate system for the reference, the links and the metal outline. */
-.reference {
-  z-index:-1;pointer-events:none;
-  position:absolute;top:0;left:0;width:100%;aspect-ratio:3;
-  background:url("assets/reference.png") top left/100% 100% no-repeat;
-  --fade:linear-gradient(#000 52%,transparent);
-  mask-image:var(--fade);
-}
-@media (min-width:1521px) {
-  /* Keep the blade tips solid and soften the glass below them. */
-  .reference {
-    mask-image:var(--fade),
-      linear-gradient(to right,transparent,#000 1.2% 97.3%,transparent),
-      linear-gradient(#000 27%,transparent 50%),
-      linear-gradient(to right,transparent,#000 22% 78%,transparent);
-    mask-composite:intersect,intersect,add;
-  }
-}
-body:has(.reading:not([hidden])) .reference,
-body:has(:is(#toys,#tool-page):not([hidden])) .reference {
-  --fade:linear-gradient(#000 26%,transparent 39%);
-}
+.reading {--ink:#ffa099;text-shadow:0 1px 4px #0009}
 header {
-  display:block;position:relative;z-index:3;height:var(--head);
+  display:block;position:sticky;top:0;z-index:10;height:var(--head);
   user-select:none;
 }
 .plate {position:relative;width:100%;aspect-ratio:2172/198}
-.plate a, #login {
+.plate a {
   position:absolute; color:transparent;font-size:0; background:transparent;
   outline-offset:-1px;border:0;
 }
@@ -136,9 +109,13 @@ nav a[href="#writings"] {left:37.75%;width:17%}
 nav a[href="#shop"] {left:54.75%;width:9.35%}
 nav a[href="#contact"] {left:64.1%;width:16.2%}
 #shop {text-align:center;padding-top:18vh;font-size:clamp(30px,3cqw,58px)}
-#login {top:2.79cqw;left:88.08%;width:9.18%;height:3.1cqw;border-radius:100vw;padding:0}
-#login:hover {box-shadow:inset 0 0 0 1px #fff7;background:#fff1}
-#login svg {display:none}
+#login {
+  position:absolute;top:2.79cqw;left:88.08%;width:9.18%;height:3.1cqw;
+  border:0;border-radius:100vw;padding:0;background:#101010;color:white;
+  font-size:1.17cqw;gap:.85cqw;box-shadow:0 .3cqw .65cqw #0008;
+}
+#login:hover {background:#222;opacity:1}
+#login svg {width:1.2cqw;height:1.2cqw}
 header :focus-visible {outline:2px solid white}
 .plate.tracking,.plate.tracking * {cursor:none!important}
 #sight {
@@ -167,7 +144,6 @@ header :focus-visible {outline:2px solid white}
   :root {--head:calc(12cqw + 60px)}
   .plate {width:114%;aspect-ratio:2172/198}
   header {overflow:hidden}
-  .reference {width:100%;background-size:114% auto;background-position:left top;--fade:linear-gradient(black 38%,transparent 87%)}
   .reading {margin-top:0}
   #login {
     top:12cqw;right:3cqw;left:auto;width:auto;height:34px;font-size:13px;color:white;
@@ -176,21 +152,12 @@ header :focus-visible {outline:2px solid white}
   #login svg {display:block;width:15px;height:15px}
   nav a {top:5%;height:95%}
 
-  body:has(.reading:not([hidden])) .reference,body:has(:is(#toys,#tool-page):not([hidden])) .reference {
-    --fade:linear-gradient(#000 35%,transparent 72%);
-  }
 }
 @media (prefers-reduced-motion:reduce) {#sight svg {transition:none}}
-/* Keep the reference above the reading scrim. */
-body::before {z-index:-3}
-body::after {z-index:-2}
-
-
 html {scrollbar-gutter:stable;overflow-anchor:none;overflow-x:clip}
 body {overflow-anchor:none}
-.plate canvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.plate canvas {filter:drop-shadow(0 .45cqw .55cqw #0009);position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .plate a,.plate a:hover {text-decoration:none;opacity:1}
-body:has(#feed:not([hidden]))::after {opacity:.28}
 #feed {
   display:grid;
   grid-template-columns:repeat(5,minmax(0,1fr));

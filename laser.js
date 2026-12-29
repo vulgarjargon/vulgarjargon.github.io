@@ -1,15 +1,17 @@
 // Keep the logo fixed and fit a new engraving between Writings and Contact.
 const seam = 375
 const stretch = 1.07
+// Coordinates in the original 2172 x 724 artwork, including both jagged tips.
+const edge = new Path2D(`M26 41 Q96 20 199 18 L214 22 251 28 314 38 377 36 410 39 469 35
+  550 41 575 41 602 44 700 41 773 42 830 37 884 43 933 39 976 44 1048 42
+  1130 45 1175 42 1210 45 1243 42 1275 45 1318 42 1369 48 1427 49 1509 42
+  1534 43 1580 50 Q1657 77 1763 45 Q1686 83 1639 126 L1586 141 1524 145
+  1488 153 1417 149 1390 149 1334 154 1274 153 1198 149 1103 154 1052 153
+  979 148 919 154 874 151 795 155 731 155 650 152 590 157 470 158 385 157
+  338 162 302 170 213 169 Q112 145 26 194 Q100 129 80 114 C133 78 126 42 26 41Z`)
 ;(() => {
   const plate = document.querySelector('.plate')
   const sight = document.querySelector('#sight')
-  // Coordinates in the original 2172 x 724 artwork, including both jagged tips.
-  const edge = new Path2D(`M26 41 Q114 25 211 19 L233 18 Q270 33 346 39 L418 36 500 40 535 36
-    603 42 697 42 776 38 841 46 912 39 1052 46 1173 42 1242 47 1329 47 1443 49 1537 43
-    1571 47 Q1671 80 1763 45 Q1692 77 1639 122 L1588 140 1490 151 1395 148 1306 151
-    1244 146 1159 151 1061 150 981 146 891 150 832 147 750 151 674 144 600 151 477 156
-    374 148 293 169 215 168 156 159 Q78 153 26 194 Q117 110 112 79 Q106 43 26 41Z`)
   const ctx = document.createElement('canvas').getContext('2d')
   sight.innerHTML = `<svg viewBox="-40 -40 80 80" focusable="false">
     <circle r="20" stroke-dasharray="23.416 8" stroke-dashoffset="-4"/>
@@ -56,19 +58,18 @@ const stretch = 1.07
   const ctx = layer.getContext('2d')
   const image = new Image()
   image.onload = () => {
-    ctx.drawImage(image,seam,0,1460,198,seam,0,1460*stretch,198)
-    const fade = ctx.createLinearGradient(1857,0,1906,0)
-    fade.addColorStop(0,'black')
-    fade.addColorStop(1,'transparent')
-    ctx.globalCompositeOperation='destination-in'
-    ctx.fillStyle=fade
-    ctx.fillRect(0,0,2172,198)
-    const lower = ctx.createLinearGradient(0,157,0,198)
-    lower.addColorStop(0,'black')
-    lower.addColorStop(1,'transparent')
-    ctx.fillStyle=lower
-    ctx.fillRect(0,0,2172,198)
-    ctx.globalCompositeOperation='source-over'
+    // Clip each section in source coordinates so the glass stays independent.
+    ctx.save()
+    ctx.clip(edge)
+    ctx.drawImage(image,0,0,seam,198,0,0,seam,198)
+    ctx.restore()
+    ctx.save()
+    ctx.translate(seam,0)
+    ctx.scale(stretch,1)
+    ctx.translate(-seam,0)
+    ctx.clip(edge)
+    ctx.drawImage(image,seam,0,1460,198,seam,0,1460,198)
+    ctx.restore()
     // Reflect the grain just above and below the old lettering into the type area.
     const surface=ctx.getImageData(0,0,2172,198)
     const pixels=surface.data
