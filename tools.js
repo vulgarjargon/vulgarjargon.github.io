@@ -108,12 +108,10 @@ function showTools(slug, ownerFiles=null) {
     } else img.src=original
     img.alt=''
     img.classList.add('sample-art')
-    if(!t.locked || owner || (authOrigin && memberApps.has(t.id))) return img
+    if(!t.locked || owner) return img
     const wrap=document.createElement('div')
     wrap.className='member-preview'
-    const sign=document.createElement('strong')
-    sign.innerHTML='Available to Patreon<br>members only'
-    wrap.append(img,sign)
+    wrap.append(img)
     return wrap
   }
   tools.hidden=!!item
