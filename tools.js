@@ -75,6 +75,7 @@ if(typeof authOrigin!=='undefined' && authOrigin) {
   const key='vj-preview-until'
   const result=location.hash.match(/^#tools\?until=(\d+)$/)
   if(result || location.hash==='#logout') {
+    sessionStorage.setItem('vj-checked','1')
     sessionStorage.removeItem('vj-check')
     localStorage.setItem(key,result?.[1] || '0')
     history.replaceState(null,'',location.pathname+(result?'#tools':''))
@@ -84,6 +85,7 @@ if(typeof authOrigin!=='undefined' && authOrigin) {
     clearTimeout(timer)
     const remaining=Number(localStorage.getItem(key))-Date.now()
     document.documentElement.classList.toggle('paid-preview',remaining>0)
+    document.querySelector('#login span').textContent=remaining>0?'Account':'Patreon'
     if(remaining>0) timer=setTimeout(refreshLocks,Math.min(remaining,900000))
   }
   refreshLocks()
@@ -92,6 +94,7 @@ if(typeof authOrigin!=='undefined' && authOrigin) {
     refreshLocks()
     if(sessionStorage.getItem('vj-check')){
       sessionStorage.removeItem('vj-check')
+      if(document.documentElement.classList.contains('paid-preview')) return
       location.replace(authOrigin+'/status')
     }
   })
@@ -103,6 +106,12 @@ if(typeof authOrigin!=='undefined' && authOrigin) {
   },true)
 }
 function showTools(slug, ownerFiles=null) {
+  if(!slug && typeof authOrigin!=='undefined' && authOrigin &&
+    !sessionStorage.getItem('vj-checked') && !document.documentElement.classList.contains('paid-preview')){
+    sessionStorage.setItem('vj-checked','1')
+    location.replace(authOrigin+'/status')
+    return
+  }
   const tools=document.getElementById('toys')
   const page=document.getElementById('tool-page')
   const visual=document.getElementById('tool-visual')

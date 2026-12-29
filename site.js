@@ -15,7 +15,7 @@ dialog.onclick=e=>{if(e.target===dialog){
 $('dismiss').onclick=()=>dialog.close()
 function patreon(){
   if(!auth) return show('Patreon','Patreon sign-in is not connected.')
-  const url=auth+'/account'
+  const url=auth+'/account'+(authOrigin && !document.documentElement.classList.contains('paid-preview')?'?return=tools':'')
   if(local && !authOrigin) {
     fetch('/configured').then(r=>r.ok?r.json():false).then(ready=>{
       if(ready) location.assign(url)
