@@ -93,10 +93,15 @@ const edge = new Path2D(`M26 41 Q96 20 199 18 L214 22 251 28 314 38 377 36 410 3
       }
     }
     const spans=[[408,534],[585,791],[842,1157],[1208,1365],[1416,1711]]
+    let previous
     function update(){
-      ctx.putImageData(surface,0,0)
+      const current=links.findIndex(link=>link.hasAttribute('aria-current'))
+      if(current===previous) return
+      if(previous===undefined) ctx.putImageData(surface,0,0)
       links.forEach((link,i)=>{
+        if(previous!==undefined && i!==previous && i!==current) return
         const [left,right]=spans[i]
+        if(previous!==undefined) ctx.putImageData(surface,0,0,left-18,50,right-left+36,92)
         const label=link.textContent
         const active=link.hasAttribute('aria-current')
         ctx.save()
@@ -120,9 +125,10 @@ const edge = new Path2D(`M26 41 Q96 20 199 18 L214 22 251 28 314 38 377 36 410 3
         ctx.fillText(label,0,0)
         ctx.restore()
       })
+      previous=current
     }
     new MutationObserver(update).observe(plate,{subtree:true,attributes:true,attributeFilter:['aria-current']})
     update()
   }
-  image.src='assets/reference.png'
+  image.src='assets/reference.webp'
 })()

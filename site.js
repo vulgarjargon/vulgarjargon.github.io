@@ -61,6 +61,7 @@ function scaleArt(next, event) {
     const rect = featured.getBoundingClientRect()
     featured.style.transformOrigin = (event.clientX - rect.left) + 'px ' + (event.clientY - rect.top) + 'px'
   } else if (artZoom === 1 && next < 1) featured.style.transformOrigin = ''
+  if (next > 1 && artZoom <= 1) loadArtwork(true)
   artZoom = next
   featured.style.scale = next
 }
@@ -74,13 +75,73 @@ feature.addEventListener('wheel', e => {
   scaleArt(next, e)
 }, {passive:false})
 
+let artRequest
+function loadArtwork(full = false) {
+  const [id,,alt] = artworks[activeArt]
+  const meta = typeof previews === 'undefined' ? null : previews[id]
+  const original = 'art/'+id+'.webp'
+  const src = full || !meta ? original : 'art/display/'+id+'.webp'
+  if (featured.dataset.id !== id) {
+    resetArt()
+    featured.dataset.id = id
+    featured.alt = alt
+    if (artRequest) artRequest.removeAttribute('src')
+    artRequest = null
+    if (!meta) {
+      featured.classList.remove('loading')
+      featured.removeAttribute('width')
+      featured.removeAttribute('height')
+      featured.src = original
+      return
+    }
+    featured.width = meta[0]
+    featured.height = meta[1]
+    featured.src = 'data:image/webp;base64,'+meta[2]
+    featured.classList.add('loading')
+  }
+  if (featured.getAttribute('src') === original || featured.getAttribute('src') === src || artRequest?.getAttribute('src') === src) return
+  if (artRequest) artRequest.removeAttribute('src')
+  const next = artRequest = new Image()
+  next.fetchPriority = 'high'
+  next.src = src
+  next.decode().then(() => {
+    if (next !== artRequest) return
+    artRequest = null
+    featured.src = src
+    featured.classList.remove('loading')
+  }).catch(() => {
+    if (next !== artRequest) return
+    artRequest = null
+    if (src !== original) loadArtwork(true)
+    else {
+      featured.classList.remove('loading')
+      if (featured.src.startsWith('data:')) featured.src = 'art/thumbs/'+id+'.webp'
+    }
+  })
+}
+
+const gridLoader = window.IntersectionObserver && new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue
+    const img = entry.target
+    gridLoader.unobserve(img)
+    img.src = img.dataset.src
+  }
+}, {rootMargin:'180px'})
+
 function populateGallery(index = activeArt) {
   if (!thumbnails.childElementCount) {
     artworks.forEach(([slug,,description], i) => {
       const button = document.createElement('button')
       const img = new Image()
-      img.src = 'art/thumbs/'+slug+'.webp'
+      img.decoding = 'async'
+      img.fetchPriority = 'low'
+      const src = (typeof previews !== 'undefined' && previews[slug] ? 'art/grid/' : 'art/thumbs/')+slug+'.webp'
       img.alt = description
+      if (gridLoader && !slug.startsWith('record-')) {
+        img.dataset.src = src
+        gridLoader.observe(img)
+      } else img.src = src
       button.append(img)
       const direction = Math.random() < 0.5 ? -1 : 1
       button.style.rotate = direction * (1 + Math.random() * 2) + 'deg'
@@ -92,20 +153,8 @@ function populateGallery(index = activeArt) {
   activeArt = (index + artworks.length) % artworks.length
   thumbnails.querySelector('[aria-current]')?.removeAttribute('aria-current')
   thumbnails.children[activeArt].setAttribute('aria-current', 'true')
-  const [id,,alt] = artworks[activeArt]
-  const src = 'art/'+id+'.webp'
-  if (featured.getAttribute('src') !== src) {
-    const switching = featured.hasAttribute('src')
-    resetArt()
-    featured.onload = () => {
-      if (switching && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        featured.animate([{opacity:.78, scale:.992}, {opacity:1, scale:1}], {duration:160, easing:'ease-out'})
-      }
-    }
-    featured.src = src
-  }
-  if (!gallery.hidden && location.hash.startsWith('#art/')) history.replaceState(null, '', '#art/'+id)
-  featured.alt = alt
+  loadArtwork(artZoom > 1 && featured.dataset.id === artworks[activeArt][0])
+  if (!gallery.hidden && location.hash.startsWith('#art/')) history.replaceState(null, '', '#art/'+artworks[activeArt][0])
 }
 
 feature.onpointermove = e => {
@@ -182,7 +231,7 @@ function populateFeed() {
 }
 
 function route() {
-  window.scrollTo({top:0,left:0,behavior:'instant'})
+  if (window.scrollY) window.scrollTo({top:0,left:0,behavior:'instant'})
   const [path, slug] = location.hash.slice(1).split('/')
   const section = path || 'home'
   for (const link of document.querySelectorAll('.plate a')) {
@@ -193,6 +242,10 @@ function route() {
   if (section === 'home' && showcase.length && !feed.childElementCount) populateFeed()
   feed.hidden = section !== 'home' || !feed.childElementCount
   gallery.hidden = section !== 'art'
+  if (gallery.hidden && artRequest) {
+    artRequest.removeAttribute('src')
+    artRequest = null
+  }
   $('essays').hidden = section !== 'writings'
   $('contacts').hidden = section !== 'contact'
   $('shop').hidden = section !== 'shop'

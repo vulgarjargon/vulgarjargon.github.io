@@ -57,9 +57,35 @@ function showTools(slug, ownerFiles=null) {
   const base=owner?'../exhibition/docs/tools/':'tools/'
   function preview(t) {
     const img=new Image()
-    img.src=base+t.id+'.webp'
+    const meta=typeof previews==='undefined' ? null : previews[t.id]
+    const original=base+t.id+'.webp'
+    img.decoding='async'
+    if(meta && !owner) {
+      img.src='data:image/webp;base64,'+meta[2]
+      img.classList.add('loading')
+      const load=()=>{
+        const next=new Image()
+        next.src=!item && meta[0]>600 ? base+'cards/'+t.id+'.webp' : original
+        next.decode().then(()=>{
+          img.src=next.src
+          img.classList.remove('loading')
+        }).catch(()=>{
+          img.src=original
+          img.classList.remove('loading')
+        })
+      }
+      if(item || !window.IntersectionObserver) load()
+      else {
+        const observer=new IntersectionObserver(entries=>{
+          if(!entries.some(entry=>entry.isIntersecting)) return
+          observer.disconnect()
+          load()
+        },{rootMargin:'180px'})
+        observer.observe(img)
+      }
+    } else img.src=original
     img.alt=''
-    img.className='sample-art'
+    img.classList.add('sample-art')
     if(!t.locked || owner) return img
     const wrap=document.createElement('div')
     wrap.className='member-preview'
@@ -82,7 +108,7 @@ function showTools(slug, ownerFiles=null) {
       card.append(preview(t),name,description)
       tools.append(card)
     }
-    window.scrollTo(0,history.state?.toolsY || 0)
+    if(history.state?.toolsY) window.scrollTo(0,history.state.toolsY)
     return
   }
   visual.append(preview(item))
