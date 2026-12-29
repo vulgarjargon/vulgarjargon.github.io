@@ -66,11 +66,30 @@ figcaption svg {width:15px;height:15px}
   figcaption {font-size:13px}
 }
 
-/* The condensation stays fixed while the work scrolls past the glass. */
 :root {
+  --glass:url("assets/relief-1280.webp");
   --page:1520px;
   --gap:max(9px,1.12cqw);
   --head:10.2cqw;
+}
+/* Account for both dimensions when cover crops the wide image. */
+@media (width > 1280px), (height > 720px), (resolution >= 1.5dppx) {
+  :root {--glass:url("assets/relief-1920.webp")}
+}
+@media (width > 1920px), (height > 1080px), (resolution >= 1.5dppx) and (width > 960px) {
+  :root {--glass:url("assets/relief-2560.webp")}
+}
+@media (width > 2560px), (height > 1440px), (resolution >= 2dppx) and (width > 1280px) {
+  :root {--glass:url("assets/relief-3840.webp")}
+}
+@media (orientation:portrait) {
+  :root {--glass:url("assets/relief-640.webp")}
+  @media (height > 854px), (resolution >= 1.5dppx) {
+    :root {--glass:url("assets/relief-960.webp")}
+  }
+  @media (height > 1280px), (resolution >= 2dppx) and (height > 640px) {
+    :root {--glass:url("assets/relief-1440.webp")}
+  }
 }
 body {isolation:isolate;position:relative;container-type:inline-size;max-width:var(--page);margin-inline:auto}
 /* One fixed glass surface, including behind the pinned navigation. */
@@ -78,10 +97,8 @@ body::before,header::before {
   content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
   background:
     linear-gradient(90deg,#09060638,transparent 18% 82%,#09060638),
-    linear-gradient(#1513134d,#151212a6 36%,#0d0b0bd9),
-    url("assets/condensation.webp") center top / 1350px 1125px repeat,
-    url("assets/glass.webp") center 19% / cover no-repeat;
-  background-blend-mode:normal,normal,overlay,normal;
+    linear-gradient(#15131340,#15121299 36%,#0d0b0bbd),
+    var(--glass) center / cover no-repeat;
 }
 header::before {
   mask-image:linear-gradient(#000 calc(var(--head) * .77),transparent var(--head));
