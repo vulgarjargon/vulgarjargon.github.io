@@ -1,6 +1,6 @@
 * {box-sizing:border-box}
 :root {color-scheme:light; --edge:clamp(24px,3.6cqw,80px); --bottom:clamp(26px,5.4vh,86px); --bg:#000; --ink:#a32019}
-body {background:#fff; color:#201d1a; margin:0; font:15px Arial,Helvetica,sans-serif; min-height:100dvh}
+body {background:#aca99b; color:#201d1a; margin:0; font:15px Arial,Helvetica,sans-serif; min-height:100dvh}
 a,button {color:inherit; text-decoration:none; font:inherit; border:0; background:none; padding:0; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation}
 button,a,nav,header,h1 {display:flex;align-items:center}
 button,a {justify-content:center;transition:opacity .18s, background .18s,border-color .18s}
@@ -48,11 +48,12 @@ figure {margin:0; width:min(75cqw,60dvh,720px)}
 figcaption {display:flex;align-items:center;justify-content:space-between;padding-top:16px;font:18px "Times New Roman",serif}
 figcaption a {color:var(--ink);gap:5px}
 figcaption svg {width:15px;height:15px}
-.reading {margin:4cqw auto 0; padding:0 22px 10vh; max-width:730px; font:clamp(20px,1.65cqw,26px)/1.45 "Times New Roman",Times,serif}
+.reading {text-shadow:0 1px 4px #0009;margin:4cqw auto 0; padding:0 22px 10vh; max-width:730px; font:clamp(20px,1.65cqw,26px)/1.45 "Times New Roman",Times,serif}
 .reading a {display:inline;color:var(--ink)}
 .reading a:hover {color:#111;opacity:1}
-.reading p {font:inherit;color:#333;margin:0 0 1em}
+.reading p {font:inherit;color:#171310;margin:0 0 1em}
 #contacts {
+  text-shadow:0 2px 6px #0009;
   width:min(90cqw,840px);margin:clamp(28px,6vh,88px) auto 0;padding-bottom:8vh;
 }
 #contacts h2 {
@@ -101,8 +102,11 @@ figcaption svg {width:15px;height:15px}
   --head:10.2cqw;
 }
 body {isolation:isolate;position:relative;container-type:inline-size;max-width:var(--page);margin-inline:auto}
+body::before,header::before {
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background:#aca99b url("assets/patina.png") center / 100% 100% no-repeat;
+}
 header::before {
-  content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:#fff;
   mask-image:linear-gradient(#000 calc(var(--head) * .77),transparent var(--head));
 }
 header {
@@ -289,7 +293,7 @@ body {overflow-anchor:none}
 #feature .cd {width:min(100%,calc((var(--room) - 68px)*1.47));flex:none}
 #cd-player {
   display:flex;align-items:center;gap:12px;width:min(90%,440px);height:40px;flex:none;
-  color:#333;font:12px Arial,sans-serif;position:relative;
+  color:#fff;font:12px Arial,sans-serif;text-shadow:0 1px 3px #000;position:relative;
 }
 #cd-player span {max-width:45%;overflow-wrap:anywhere;font-weight:600;letter-spacing:.04em}
 #cd-player a {display:grid;place-items:center;flex:none;width:40px;height:40px;color:inherit}
