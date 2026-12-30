@@ -124,7 +124,7 @@ function scaleArt(next, event) {
     featured.style.transformOrigin = (event.clientX - rect.left) + 'px ' + (event.clientY - rect.top) + 'px'
   } else if (artZoom === 1 && next < 1) featured.style.transformOrigin = ''
   if (next > 1 && artZoom <= 1) loadArtwork(true)
-  if (featured !== zoomArt && featured !== photo) featured.classList.toggle('zoomed', next > 1)
+  if (featured !== photo) featured.classList.toggle('zoomed', next > 1)
   artZoom = next
   featured.style.scale = next
 }
@@ -140,35 +140,13 @@ feature.addEventListener('wheel', e => {
 
 let artRequest
 const zoomId = 'DcgYMZ2GOgr'
-const zoomArt = document.createElement('div')
-zoomArt.className = 'recursive-art'
-zoomArt.dataset.id = zoomId
-zoomArt.setAttribute('role','img')
+const zoomURL = "https://vulgarjargon.github.io/20k/"
 
 function loadArtwork(full = false) {
   const [id,,alt,,slug] = artworks[activeArt]
   if (featured.dataset.id !== id && !player.hidden) {
     stopSample()
     player.hidden = true
-  }
-  if (id === zoomId) {
-    if (featured === zoomArt) return
-    if (artRequest) artRequest.removeAttribute('src')
-    artRequest = null
-    resetArt()
-    featured = zoomArt
-    featured.setAttribute('aria-label',alt)
-    if (!featured.childElementCount) {
-      for (let i = 0; i < 3; i++) {
-        const layer = new Image()
-        layer.alt = ''
-        layer.src = 'art/'+id+'.webp?v=20k'
-        layer.style.animationDelay = -6*i+'s'
-        featured.append(layer)
-      }
-    }
-    feature.replaceChildren(featured)
-    return
   }
   if (id.startsWith('record-')) {
     if (featured.dataset.id === id) return
@@ -268,8 +246,7 @@ function populateGallery(index = activeArt) {
         const img = new Image()
         img.decoding = 'async'
         img.fetchPriority = 'low'
-        const src = slug === zoomId ? 'art/grid/'+slug+'.webp?v=20k' : (typeof previews !== 'undefined' && previews[slug] ? 'art/grid/' : 'art/thumbs/')+slug+'.webp'
-        if (slug === zoomId) button.className = 'zoom-tile'
+        const src = (typeof previews !== 'undefined' && previews[slug] ? 'art/grid/' : 'art/thumbs/')+slug+'.webp'
         img.alt = description
         if (gridLoader) {
           img.dataset.src = src
@@ -289,6 +266,11 @@ function populateGallery(index = activeArt) {
       }
       thumbnails.append(button)
     })
+    const link = document.createElement('a')
+    link.className = 'zoom-tile'
+    link.href = zoomURL
+    link.innerHTML = '<img src="art/grid/20k.webp" alt="Explore the 20,000 × 20,000 artwork">'
+    thumbnails.append(link)
   }
   activeArt = (index + artworks.length) % artworks.length
   thumbnails.querySelector('[aria-current]')?.removeAttribute('aria-current')
@@ -299,7 +281,7 @@ function populateGallery(index = activeArt) {
 
 feature.onpointermove = e => {
   if (player.contains(e.target)) return
-  if (e.pointerType === 'touch' && (featured === photo || featured === zoomArt)) return
+  if (e.pointerType === 'touch' && featured === photo) return
   if (artDrag && artDrag.id === e.pointerId) {
     const dx = e.clientX - artDrag.x, dy = e.clientY - artDrag.y
     if (!dragged && Math.hypot(dx,dy) < 4) return
@@ -308,19 +290,19 @@ feature.onpointermove = e => {
     artX = artDrag.left + dx
     artY = artDrag.top + dy
     featured.style.translate = artX+'px '+artY+'px'
-    if ((featured === photo || featured === zoomArt)) return
+    if (featured === photo) return
   }
-  if (featured !== zoomArt && featured !== photo && artZoom > 1) return
+  if (featured !== photo && artZoom > 1) return
   const rect = feature.getBoundingClientRect()
   const x = Math.max(-.5, Math.min(.5, (e.clientX - rect.left) / rect.width - .5))
   const y = Math.max(-.5, Math.min(.5, (e.clientY - rect.top) / rect.height - .5))
-  if (featured !== zoomArt && featured !== photo) reflectCD(featured,x,y)
+  if (featured !== photo) reflectCD(featured,x,y)
   featured.style.setProperty('--pitch', -6*y+'deg')
   featured.style.setProperty('--yaw', 8*x+'deg')
 }
 feature.onpointerleave = () => {
-  if (featured !== zoomArt && featured !== photo && artZoom > 1) return
-  if (featured !== zoomArt && featured !== photo) reflectCD(featured,0,0)
+  if (featured !== photo && artZoom > 1) return
+  if (featured !== photo) reflectCD(featured,0,0)
   featured.style.removeProperty('--pitch')
   featured.style.removeProperty('--yaw')
 }
@@ -391,6 +373,7 @@ function route() {
   $('contacts').hidden = section !== 'contact'
   $('toys').hidden = $('tool-page').hidden = true
   if (!gallery.hidden) {
+    if (slug === zoomId) return location.replace(zoomURL)
     const index = artworks.findIndex(([id]) => id === slug)
     populateGallery(index < 0 ? activeArt : index)
   }

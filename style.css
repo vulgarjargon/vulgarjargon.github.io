@@ -408,27 +408,12 @@ body {overflow-anchor:none}
 }
 @keyframes reveal {from {opacity:.45} to {opacity:1}}
 
-#upcoming .zoom-tile {aspect-ratio:1;align-self:center;scale:1.1}
-#feature .recursive-art {
-  width:min(100%,var(--room)*.96);aspect-ratio:1;position:relative;
-  overflow:hidden;isolation:isolate;cursor:grab;
+#upcoming .zoom-tile {
+  grid-column:span 2;grid-row:span 2;aspect-ratio:1;
+  place-self:center;width:78%;position:relative;
 }
-#feature .recursive-art img {
-  position:absolute;inset:0;width:100%;height:100%;filter:none;
-  object-fit:contain;pointer-events:none;animation:none;
+#upcoming .zoom-tile::after {
+  content:"20K";position:absolute;bottom:0;right:0;
+  background:#080808;color:white;font: bold 12px Arial;padding:3px 5px;
 }
-@media (prefers-reduced-motion:no-preference) {
-  #feature .recursive-art img {
-    animation:recursiveZoom 18s linear infinite;
-    mask-image:radial-gradient(circle,#000 30%,transparent 50%);
-  }
-  @keyframes recursiveZoom {
-    0% {transform:scale(.25);opacity:0;z-index:3}
-    15% {opacity:1}
-    100% {transform:scale(16);opacity:1;z-index:0}
-  }
-}
-
-@media (max-width:740px) and (orientation:portrait) {
-  #feature .recursive-art {width:min(100%,52dvh)}
-}
+#upcoming .zoom-tile {order:-1;display:block}
