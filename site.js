@@ -208,7 +208,6 @@ function loadArtwork(full = false) {
     if (artRequest) artRequest.removeAttribute('src')
     artRequest = null
     if (!meta) {
-      featured.classList.remove('loading')
       featured.removeAttribute('width')
       featured.removeAttribute('height')
       featured.src = original
@@ -216,28 +215,24 @@ function loadArtwork(full = false) {
     }
     featured.width = meta[0]
     featured.height = meta[1]
-    featured.src = 'data:image/webp;base64,'+meta[2]
-    featured.classList.add('loading')
+    featured.src = 'art/grid/'+id+'.webp'
   }
   if (featured.getAttribute('src') === original || featured.getAttribute('src') === src || artRequest?.getAttribute('src') === src) return
   if (artRequest) artRequest.removeAttribute('src')
   const next = artRequest = new Image()
   next.fetchPriority = 'high'
-  next.src = src
-  next.decode().then(() => {
+  next.onload = () => {
     if (next !== artRequest) return
     artRequest = null
     featured.src = src
-    featured.classList.remove('loading')
-  }).catch(() => {
+  }
+  next.onerror = () => {
     if (next !== artRequest) return
     artRequest = null
     if (src !== original) loadArtwork(true)
-    else {
-      featured.classList.remove('loading')
-      if (featured.src.startsWith('data:')) featured.src = 'art/thumbs/'+id+'.webp'
-    }
-  })
+    else if (featured.getAttribute('src') !== 'art/display/'+id+'.webp') featured.src = 'art/thumbs/'+id+'.webp'
+  }
+  next.src = src
 }
 
 const gridLoader = window.IntersectionObserver && new IntersectionObserver(entries => {
