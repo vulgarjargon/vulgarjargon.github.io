@@ -138,7 +138,7 @@ feature.addEventListener('wheel', e => {
 
 let artRequest
 function loadArtwork(full = false) {
-  const [id,,alt] = artworks[activeArt]
+  const [id,,alt,,slug] = artworks[activeArt]
   if (featured.dataset.id !== id && !player.hidden) {
     stopSample()
     player.hidden = true
@@ -155,9 +155,13 @@ function loadArtwork(full = false) {
     feature.replaceChildren(featured)
     if (covers.has(id)) {
       trackName.textContent = alt
-      player.setAttribute('aria-label',alt)
+      player.setAttribute('aria-label',alt+' preview')
       playButton.setAttribute('aria-label','Play '+alt)
-      sample.src = 'art/'+id+'.mp3'
+      const link = player.querySelector('a')
+      link.href = 'https://soundcloud.com/vulgarjargon/'+slug
+      link.title = 'Listen to '+alt+' on SoundCloud'
+      link.setAttribute('aria-label',link.title)
+      sample.src = 'art/'+id+'.mp3?v=preview'
       syncSample()
       player.hidden = false
       feature.append(player)
