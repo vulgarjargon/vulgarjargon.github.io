@@ -223,6 +223,10 @@ function showTools(slug, ownerFiles=null) {
         link.href='https://www.patreon.com/file?h=169971206&m=748049588'
         link.textContent='Download v0.3 · Windows x64 via Patreon ↗'
       }).catch(()=>{})
+    } else if(item.id==='tutorials' && !free && !owner && authOrigin && !local) {
+      link.href=authOrigin+'/tutorials/'+key
+      link.target='_blank'
+      link.rel='noopener'
     } else if(item.id==='tutorials' && (free || owner)) {
       const id=free?key:owner[key]
       link.href='https://www.youtube.com/watch?v='+id
