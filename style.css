@@ -53,34 +53,36 @@ figcaption svg {width:15px;height:15px}
 .reading a:hover {color:#111;opacity:1}
 .reading p {font:inherit;color:#333;margin:0 0 1em}
 #contacts {
-  width:min(88cqw,720px);margin:clamp(35px,8vh,110px) auto 0;padding-bottom:8vh;
+  width:min(90cqw,840px);margin:clamp(28px,6vh,88px) auto 0;padding-bottom:8vh;
 }
 #contacts h2 {
-  display:flex;align-items:center;justify-content:center;gap:10px;
-  margin:0;font:12px Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;
+  display:flex;align-items:center;gap:16px;margin:0;
+  font:13px monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);
 }
-#contacts h2 svg {width:18px;height:18px}
+#contacts h2::before,#contacts h2::after {
+  content:"";flex:1;height:1px;background:currentColor;
+}
+#contacts h2 svg {width:30px;height:30px;margin-right:-8px;stroke-width:1}
 #contacts .email {
-  width:fit-content;margin:12px auto clamp(36px,7vh,84px);color:var(--ink);
-  font:clamp(24px,9.8cqw,78px)/1.12 "Times New Roman",serif;letter-spacing:-.045em;
+  padding:.32em 0 .48em;color:var(--ink);
+  font:italic min(10.4cqw,96px)/1.12 "Times New Roman",serif;letter-spacing:-.055em;
 }
-#contacts .profiles {display:grid;grid-template-columns:1fr 1fr;column-gap:8%}
+#contacts .profiles {display:grid;grid-template-columns:1fr 1fr;column-gap:6%}
 #contacts .profiles a {
-  justify-content:flex-start;gap:16px;min-height:clamp(58px,8vh,80px);
-  border-top:1px solid #00000030;font-size:20px;
+  justify-content:flex-start;gap:16px;min-height:clamp(62px,9vh,88px);
+  border-top:1px solid currentColor;font:clamp(26px,3cqw,40px) "Times New Roman",serif;
+  letter-spacing:-.04em;
 }
-#contacts .profiles a:nth-last-child(-n+2) {border-bottom:1px solid #00000030}
-#contacts svg {stroke-linejoin:round;stroke-linecap:round}
-#contacts .profiles svg:last-child {margin-left:auto;color:var(--ink);width:17px;height:17px}
-#contacts .profiles a:is(:hover,:focus-visible) {color:var(--ink);opacity:1}
-#contacts .email:is(:hover,:focus-visible) {color:#111;opacity:1}
+#contacts .profiles a:nth-last-child(-n+2) {border-bottom:1px solid}
+#contacts .profiles svg {color:var(--ink);stroke-linejoin:round;stroke-linecap:round}
+#contacts .profiles svg:last-child {margin-left:auto;stroke-width:1.4}
+#contacts .profiles a:is(:hover,:focus-visible) {color:var(--ink);opacity:1;font-style:italic}
+#contacts .email:is(:hover,:focus-visible) {color:#171310;opacity:1}
 @media(max-width:600px) {
-  #contacts {margin-top:4vh}
   #contacts .profiles {grid-template-columns:1fr}
-  #contacts .profiles a {font-size:18px}
   #contacts .profiles a:nth-last-child(2) {border-bottom:0}
+  #contacts .email {padding:.65em 0 .85em}
 }
-
 
 @media(max-width:700px) {
 
