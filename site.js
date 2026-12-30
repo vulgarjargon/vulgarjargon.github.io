@@ -94,6 +94,7 @@ function resetArt() {
   artX = artY = 0
   featured.style.translate = ''
   featured.style.scale = ''
+  featured.classList.remove('zoomed')
   featured.style.transformOrigin = ''
 }
 
@@ -118,11 +119,13 @@ feature.onlostpointercapture = () => {
 }
 
 function scaleArt(next, event) {
+  if (next === artZoom) return
   if (artZoom === 1 && event && next > 1) {
     const rect = featured.getBoundingClientRect()
     featured.style.transformOrigin = (event.clientX - rect.left) + 'px ' + (event.clientY - rect.top) + 'px'
   } else if (artZoom === 1 && next < 1) featured.style.transformOrigin = ''
   if (next > 1 && artZoom <= 1) loadArtwork(true)
+  if (featured !== photo) featured.classList.toggle('zoomed', next > 1)
   artZoom = next
   featured.style.scale = next
 }
@@ -282,6 +285,7 @@ feature.onpointermove = e => {
     featured.style.translate = artX+'px '+artY+'px'
     if (featured === photo) return
   }
+  if (featured !== photo && artZoom > 1) return
   const rect = feature.getBoundingClientRect()
   const x = Math.max(-.5, Math.min(.5, (e.clientX - rect.left) / rect.width - .5))
   const y = Math.max(-.5, Math.min(.5, (e.clientY - rect.top) / rect.height - .5))
@@ -290,6 +294,7 @@ feature.onpointermove = e => {
   featured.style.setProperty('--yaw', 8*x+'deg')
 }
 feature.onpointerleave = () => {
+  if (featured !== photo && artZoom > 1) return
   if (featured !== photo) reflectCD(featured,0,0)
   featured.style.removeProperty('--pitch')
   featured.style.removeProperty('--yaw')
