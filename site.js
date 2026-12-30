@@ -374,8 +374,8 @@ function route() {
   if (window.scrollY) window.scrollTo({top:0,left:0,behavior:'instant'})
   const [path, slug] = location.hash.slice(1).split('/')
   const links = [...document.querySelectorAll('.plate a[href]')]
-  const section = links.some(link => link.hash === '#' + path) ? path : 'home'
-  if (path && section !== path) history.replaceState(null, '', '#home')
+  const section = links.some(link => link.hash === '#' + path) ? path : 'art'
+  if (section !== path) history.replaceState(null, '', '#art')
   for (const link of links) {
     if (link.hash === '#' + section) link.setAttribute('aria-current','page')
     else link.removeAttribute('aria-current')
@@ -408,7 +408,6 @@ document.addEventListener('click', event => {
   if (feed.contains(link)) history.replaceState({feedY:window.scrollY}, '')
   if ($('toys').contains(link)) history.replaceState({toolsY:window.scrollY}, '')
   if (location.hash !== link.hash) history.pushState(null, '', link.hash)
-  else if (link.hash === '#home') history.replaceState(null, '')
   route()
 })
 window.addEventListener('hashchange',route)
