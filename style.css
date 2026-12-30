@@ -129,7 +129,7 @@ nav a.shop-closed {left:49%;width:9.4%;top:24%;height:51%;z-index:1;pointer-even
 }
 nav a[href="#contact"] {left:60.98%;width:19.32%}
 #login {
-  position:absolute;top:2.79cqw;right:2.74%;width:auto;min-width:9.18%;height:3.1cqw;
+  position:absolute;top:2.79cqw;right:1.35%;width:auto;min-width:9.18%;height:3.1cqw;
   border:0;border-radius:100vw;padding:0;background:#101010;color:white;
   font-size:1.08cqw;gap:.55cqw;padding-inline:1cqw;white-space:nowrap;box-shadow:0 .3cqw .65cqw #0008;
 }
