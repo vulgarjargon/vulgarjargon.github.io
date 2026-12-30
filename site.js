@@ -283,7 +283,7 @@ function populateGallery(index = activeArt) {
       button.onclick = () => {
         populateGallery(i)
         if (covers.has(slug)) playSample()
-        if ((slug === zoomId || slug.startsWith('record-')) && feature.getBoundingClientRect().top < 0) {
+        if (feature.getBoundingClientRect().top < 0) {
           window.scrollTo({top:0,behavior:reducedArtMotion.matches ? 'instant' : 'smooth'})
         }
       }
