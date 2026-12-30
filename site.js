@@ -25,6 +25,13 @@ function patreon(){
 }
 $('login').onclick=()=>patreon()
 const gallery = $('gallery')
+// Shuffle once per page load so gallery navigation keeps the same order.
+for (let i = artworks.length - 1; i > 0; i--) {
+  const j = Math.floor(Math.random() * (i + 1))
+  const item = artworks[i]
+  artworks[i] = artworks[j]
+  artworks[j] = item
+}
 let activeArt = 0
 
 const feature = $('feature')
