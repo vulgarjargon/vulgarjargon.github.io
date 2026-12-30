@@ -19,7 +19,7 @@ const artworks = [
   ["DgaKaa2mO7J","2026-12-01","Red face beneath black hair in a stone passage"],
   ["DeQ9wnnCwAx","2026-10-09","Mirrored figure with a red beam of light"],
   ["record-06",null,"fall/osen","jpg","osen"],
-  ["DcgYMZ2GOgr","2026-08-26","Crimson mirrored artwork celebrating 20,000 followers"],
+  ["DcgYMZ2GOgr","2026-08-26","20K — Infinite zoom through a mirrored crimson structure"],
   ["DbtHN6uGIT7","2026-08-06","Blue and gold lattice with a central spire"],
   ["DYpG3SfmHIJ","2026-05-22","Crimson branching sculpture against a rocky landscape"],
   ["DX_zuHdmPZB","2026-05-06","Armoured figure holding a pale orb"],
