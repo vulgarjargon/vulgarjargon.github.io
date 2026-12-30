@@ -85,7 +85,7 @@ if(typeof authOrigin!=='undefined' && authOrigin) {
     clearTimeout(timer)
     const remaining=Number(localStorage.getItem(key))-Date.now()
     document.documentElement.classList.toggle('paid-preview',remaining>0)
-    document.querySelector('#login span').textContent=remaining>0?'Account':'Patreon'
+    document.querySelector('#login span').textContent=remaining>0?'Account':'Connect with Patreon'
     if(remaining>0) timer=setTimeout(refreshLocks,Math.min(remaining,900000))
   }
   refreshLocks()

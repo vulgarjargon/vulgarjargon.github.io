@@ -24,7 +24,6 @@ function patreon(){
   } else location.assign(url)
 }
 $('login').onclick=()=>patreon()
-$('login').setAttribute('aria-label','Patreon login and account')
 const gallery = $('gallery')
 let activeArt = 0
 
