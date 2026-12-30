@@ -130,7 +130,7 @@ function scaleArt(next, event) {
 }
 
 feature.addEventListener('wheel', e => {
-  if (e.ctrlKey || e.metaKey || !e.deltaY) return
+  if (featured.matches('iframe') || e.ctrlKey || e.metaKey || !e.deltaY) return
   e.preventDefault()
   const delta = e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? feature.clientHeight : 1)
   let next = Math.max(.5, Math.min(4, artZoom * Math.exp(-delta * .0016)))
@@ -147,6 +147,19 @@ function loadArtwork(full = false) {
   if (featured.dataset.id !== id && !player.hidden) {
     stopSample()
     player.hidden = true
+  }
+  if (id === zoomId) {
+    if (featured.dataset.id === id) return
+    if (artRequest) artRequest.removeAttribute('src')
+    artRequest = null
+    resetArt()
+    featured = document.createElement('iframe')
+    featured.dataset.id = id
+    featured.title = alt
+    featured.allowFullscreen = true
+    featured.src = zoomURL
+    feature.replaceChildren(featured)
+    return
   }
   if (id.startsWith('record-')) {
     if (featured.dataset.id === id) return
@@ -233,7 +246,10 @@ function populateGallery(index = activeArt) {
   if (!thumbnails.childElementCount) {
     artworks.forEach(([slug,,description], i) => {
       const button = document.createElement('button')
-      if (slug.startsWith('record-')) {
+      if (slug === zoomId) {
+        button.className = 'zoom-tile'
+        button.innerHTML = '<img src="art/grid/20k.webp" alt="20K">'
+      } else if (slug.startsWith('record-')) {
         const cd = makeCD(slug)
         button.className = 'cd-tile'
         button.append(cd)
@@ -260,17 +276,13 @@ function populateGallery(index = activeArt) {
       button.onclick = () => {
         populateGallery(i)
         if (covers.has(slug)) playSample()
-        if (slug.startsWith('record-') && feature.getBoundingClientRect().top < 0) {
+        if ((slug === zoomId || slug.startsWith('record-')) && feature.getBoundingClientRect().top < 0) {
           window.scrollTo({top:0,behavior:reducedArtMotion.matches ? 'instant' : 'smooth'})
         }
       }
       thumbnails.append(button)
     })
-    const link = document.createElement('a')
-    link.className = 'zoom-tile'
-    link.href = zoomURL
-    link.innerHTML = '<img src="art/grid/20k.webp" alt="Explore the 20,000 × 20,000 artwork">'
-    thumbnails.append(link)
+
   }
   activeArt = (index + artworks.length) % artworks.length
   thumbnails.querySelector('[aria-current]')?.removeAttribute('aria-current')
@@ -292,7 +304,7 @@ feature.onpointermove = e => {
     featured.style.translate = artX+'px '+artY+'px'
     if (featured === photo) return
   }
-  if (featured !== photo && artZoom > 1) return
+  if (featured.matches("iframe") || (featured !== photo && artZoom > 1)) return
   const rect = feature.getBoundingClientRect()
   const x = Math.max(-.5, Math.min(.5, (e.clientX - rect.left) / rect.width - .5))
   const y = Math.max(-.5, Math.min(.5, (e.clientY - rect.top) / rect.height - .5))
@@ -301,7 +313,7 @@ feature.onpointermove = e => {
   featured.style.setProperty('--yaw', 8*x+'deg')
 }
 feature.onpointerleave = () => {
-  if (featured !== photo && artZoom > 1) return
+  if (featured.matches("iframe") || (featured !== photo && artZoom > 1)) return
   if (featured !== photo) reflectCD(featured,0,0)
   featured.style.removeProperty('--pitch')
   featured.style.removeProperty('--yaw')
@@ -373,7 +385,6 @@ function route() {
   $('contacts').hidden = section !== 'contact'
   $('toys').hidden = $('tool-page').hidden = true
   if (!gallery.hidden) {
-    if (slug === zoomId) return location.replace(zoomURL)
     const index = artworks.findIndex(([id]) => id === slug)
     populateGallery(index < 0 ? activeArt : index)
   }

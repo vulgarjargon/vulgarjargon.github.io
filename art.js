@@ -1,6 +1,7 @@
 // Instagram post ID, publication date and image description.
 const artworks = [
   ["DeZNtS2GIVa","2026-10-12","Red spiked figure with a glowing halo"],
+  ["DcgYMZ2GOgr","2026-08-26","20K — Interactive deep zoom"],
   ["Dg2Pz62CZ4t","2026-12-12","An eye set inside a sculpted metal shield"],
   ["DW81-yeGO9B","2026-04-10","Ornate black vehicle in a concrete garage"],
   ["record-01",null,"heraldry","jpg","heraldry"],
