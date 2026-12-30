@@ -102,12 +102,9 @@ figcaption svg {width:15px;height:15px}
   --head:10.2cqw;
 }
 body {isolation:isolate;position:relative;container-type:inline-size;max-width:var(--page);margin-inline:auto}
-body::before,header::before {
+body::before {
   content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
   background:#aca99b url("assets/patina.png") center / 100% 100% no-repeat;
-}
-header::before {
-  mask-image:linear-gradient(#000 calc(var(--head) * .77),transparent var(--head));
 }
 header {
   display:block;position:sticky;top:0;z-index:10;height:var(--head);
@@ -221,7 +218,6 @@ body {overflow-anchor:none}
 @media (min-width:741px), (orientation:landscape) {
   /* Artwork can move into the margins on either side of the page. */
   html:has(#gallery:not([hidden])) {overflow:hidden}
-  body:has(#gallery:not([hidden])) header::before {display:none}
   #feature {perspective:max(1500px,250dvh)}
   #feature > img {max-height:96%}
 }
