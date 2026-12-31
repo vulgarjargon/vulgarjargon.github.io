@@ -26,7 +26,7 @@ const edge = new Path2D(`M26 41 Q96 20 199 18 L214 22 251 28 314 38 377 36 410 3
   }
   function track(event) {
     if (event.pointerType === 'touch' && !event.buttons) return hide()
-    const bounds = plate.getBoundingClientRect()
+    const bounds = plate.querySelector('canvas').getBoundingClientRect()
     const scale = 2172 / bounds.width
     const x = (event.clientX - bounds.left) * scale
     const y = (event.clientY - bounds.top) * 198 / bounds.height
@@ -94,7 +94,7 @@ const edge = new Path2D(`M26 41 Q96 20 199 18 L214 22 251 28 314 38 377 36 410 3
     }
     const mobile=matchMedia('(max-width:740px)')
     const desktopSpans=[[430,567],[712,936],[1081,1252],[1397,1711]]
-    const mobileSpans=[[397,577],[640,928],[991,1230],[1293,1705]]
+    const mobileSpans=[[397,591],[621,930],[960,1214],[1244,1705]]
     let previous
     function update(){
       const current=links.findIndex(link=>link.hasAttribute('aria-current'))
@@ -107,8 +107,8 @@ const edge = new Path2D(`M26 41 Q96 20 199 18 L214 22 251 28 314 38 377 36 410 3
         const label=link.textContent
         const active=link.hasAttribute('aria-current')
         ctx.save()
-        ctx.font=mobile.matches ? '76px "Times New Roman", serif' : '59px "Times New Roman", serif'
-        ctx.translate(left,mobile.matches ? 123 : 117)
+        ctx.font=mobile.matches ? '96px "Times New Roman", serif' : '59px "Times New Roman", serif'
+        ctx.translate(left,mobile.matches ? 130 : 117)
         ctx.scale((right-left)/ctx.measureText(label).width,1)
         ctx.shadowBlur=2
         ctx.shadowColor='#fffaf0'
