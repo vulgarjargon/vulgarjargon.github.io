@@ -154,16 +154,20 @@ header :focus-visible {outline:2px solid white}
 #sight.pressed svg {scale:.65}
 #sight.pressed::before {filter:brightness(1.6)}
 @media(max-width:740px) {
-  :root {--head:calc(12cqw + 60px)}
-  .plate {width:114%;aspect-ratio:2172/198}
+  :root {--plate-height:clamp(60px,16cqw,92px);--head:calc(var(--plate-height) + 54px)}
+  .plate {width:117%;height:var(--plate-height)}
   header {overflow:hidden}
   .reading {margin-top:0}
   #login {
-    top:12cqw;right:3cqw;left:auto;width:auto;height:34px;font-size:13px;color:white;
+    top:var(--plate-height);right:3cqw;left:auto;width:auto;height:44px;font-size:13px;color:white;
     padding:0 14px;background:#111;gap:7px;
   }
   #login svg {display:block;width:15px;height:15px}
-  nav a {top:5%;height:95%}
+  nav a {top:0;height:100%}
+  nav a[href="#art"] {left:16%;width:12%}
+  nav a[href="#tools"] {left:28%;width:16.2%}
+  nav a.shop {left:44.2%;width:13.9%}
+  nav a[href="#contact"] {left:58.1%;width:27%}
 
 }
 @media (prefers-reduced-motion:reduce) {#sight svg {transition:none}}
