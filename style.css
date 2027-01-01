@@ -372,6 +372,8 @@ body {overflow-anchor:none}
 }
 #tool-visual {overflow:hidden;position:sticky;top:20px}
 #tool-visual .sample-art {object-fit:contain}
+.tool-sample[href="#tools/veyruna"] .sample-art {object-position:center 6%}
+#tool-visual img[src$="/veyruna.webp"] {aspect-ratio:3/4;max-width:60vh;margin:auto}
 #tool-visual :is(iframe,video) {width:100%;aspect-ratio:16/9;border:0;background:black}
 #tool-visual a {margin-top:12px}
 #tool-page #tool-actions {margin:24px 0}

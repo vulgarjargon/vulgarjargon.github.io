@@ -1,6 +1,12 @@
 // One entry per card. Keep restricted destinations outside this directory.
 const toolCatalog = [
   {
+    id:'veyruna', name:'Veyruna Calligraphy',
+    description:'A display font for a fictional alphabet of 30 letters.',
+    actions:[],
+    notes:[['How to type','Type A–Z for the first 26 letters and 1–4 for the last four. Uppercase and lowercase keys produce the same shapes.']]
+  },
+  {
     id:'shaderfreak', name:'Shader Freak', locked:true,
     description:'Stack shaders on text, shapes and images to build layered graphics in your browser.',
     actions:[['Launch Shader Freak','shaderfreak']],
@@ -147,7 +153,7 @@ function showTools(slug, ownerFiles=null) {
         observer.observe(img)
       }
     } else img.src=original
-    img.alt=''
+    img.alt=t.id==='veyruna' && item ? 'Veyruna lettering in purple, green, red and black over a landscape and a gray gradient.' : ''
     img.classList.add('sample-art')
     if(!t.locked || owner) return img
     const wrap=document.createElement('div')
