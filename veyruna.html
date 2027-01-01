@@ -66,8 +66,10 @@ main::after {
   text-shadow: .015em .025em .025em #20223536;
 }
 span { display: inline-block }
+.artifacts { position: fixed; inset: 0; overflow: hidden; pointer-events: none; user-select: none }
+.artifacts span { position: absolute; left: 0; font: 1em/1 Veyruna; opacity: 0 }
 </style>
-<script defer src="veyruna.js?v=tunnel"></script>
+<script defer src="veyruna.js?v=drift"></script>
 </head>
 <body>
 <main role="img" aria-label="Colorful messages appear along the white walls of a tunnel in Veyruna Calligraphy">
@@ -76,5 +78,6 @@ span { display: inline-block }
   <div class="wall left"></div>
   <div class="wall right"></div>
 </main>
+<div class="artifacts" aria-hidden="true"></div>
 </body>
 </html>
