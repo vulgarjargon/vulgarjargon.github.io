@@ -9,12 +9,12 @@
   <meta name="description" content="Art and tools by vulgarjargon.">
   <link rel="icon" href="assets/mark.svg">
   <link rel="preload" href="assets/reference.webp" as="image">
-  <link rel="stylesheet" href="style.css?v=tool-rim-1">
+  <link rel="stylesheet" href="style.css?v=print-1">
   <script defer src="config.js"></script>
   <script defer src="art.js?v=zoom20k-3"></script>
   <script defer src="previews.js?v=zoom20k-3"></script>
   <script defer src="tools.js?v=tool-rim-1"></script>
-  <script defer src="site.js?v=art-load-2"></script>
+  <script defer src="site.js?v=print-1"></script>
   <script defer src="laser.js?v=mobile-nav-2"></script>
   <link rel="stylesheet" href="artifacts.css?v=burst">
   <script type="module" src="artifacts.js?v=burst"></script>
@@ -61,6 +61,7 @@
         </div>
       </div>
       <div class="rail">
+        <button id="print-art" type="button" aria-haspopup="dialog">I want to have this shit printed</button>
         <div id="upcoming"></div>
       </div>
     </section>
@@ -105,6 +106,23 @@
       </div>
     </section>
   </main>
+  <dialog id="print-request" aria-labelledby="print-title">
+    <button type="button" class="icon" aria-label="Close">×</button>
+    <h2 id="print-title">Print request</h2>
+    <p id="print-work"></p>
+    <form>
+      <fieldset>
+        <legend>Print on</legend>
+        <label><input type="radio" name="product" value="T-shirt" required> T-shirt</label>
+        <label><input type="radio" name="product" value="Poster"> Poster</label>
+      </fieldset>
+      <label>Your handle
+        <input name="handle" type="text" placeholder="@yourname on Instagram" required pattern=".*\S.*" maxlength="100" autocapitalize="none" spellcheck="false">
+      </label>
+      <p>Send the draft in your email app to complete your request.</p>
+      <button type="submit">Open email draft ↗</button>
+    </form>
+  </dialog>
   <dialog id="message" aria-labelledby="heading">
     <button class="icon" id="dismiss" aria-label="Close"><svg><use href="#close"/></svg></button>
     <h2 id="heading"></h2>

@@ -25,6 +25,22 @@ function patreon(){
 }
 $('login').onclick=()=>patreon()
 const gallery = $('gallery')
+const printRequest = $('print-request')
+$('print-art').onclick = () => {
+  $('print-work').textContent = artworks[activeArt][2]
+  printRequest.showModal()
+}
+printRequest.querySelector('.icon').onclick = () => printRequest.close()
+printRequest.querySelector('form').onsubmit = event => {
+  event.preventDefault()
+  const data = new FormData(event.currentTarget)
+  const [id,,description] = artworks[activeArt]
+  const subject = 'Print request — ' + data.get('product')
+  const body = [description, 'https://vulgarjargon.github.io/#art/' + id,
+    'Print on: ' + data.get('product'), 'Handle: ' + data.get('handle').trim()].join('\r\n')
+  location.href = document.querySelector('#contacts .email').href +
+    '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body)
+}
 // Shuffle once per page load so gallery navigation keeps the same order.
 for (let i = artworks.length - 1; i > 0; i--) {
   const j = Math.floor(Math.random() * (i + 1))
@@ -376,6 +392,7 @@ function route() {
     else link.removeAttribute('aria-current')
   }
   dialog.close()
+  printRequest.close()
   if (section === 'home' && showcase.length && !feed.childElementCount) populateFeed()
   feed.hidden = section !== 'home' || !feed.childElementCount
   gallery.hidden = section !== 'art'
