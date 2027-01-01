@@ -170,8 +170,11 @@ function scaleArt(next, event) {
     const rect = featured.getBoundingClientRect()
     featured.style.transformOrigin = (event.clientX - rect.left) + 'px ' + (event.clientY - rect.top) + 'px'
   } else if (artZoom === 1 && next < 1) featured.style.transformOrigin = ''
-  if (next > 1 && artZoom <= 1) loadArtwork(true)
-  if (featured !== photo) featured.classList.toggle('zoomed', next > 1)
+  if (next > 1 && artZoom <= 1) {
+    resetTilt()
+    loadArtwork(true)
+  }
+  featured.classList.toggle('zoomed', next > 1)
   artZoom = next
   featured.style.scale = next
 }
@@ -261,7 +264,9 @@ function loadArtwork(full = false) {
   if (artRequest) artRequest.removeAttribute('src')
   const next = artRequest = new Image()
   next.fetchPriority = 'high'
-  next.onload = () => {
+  next.onload = async () => {
+    // Keep the preview visible while the browser decodes the larger image.
+    if (next.decode) await next.decode().catch(() => {})
     if (next !== artRequest) return
     artRequest = null
     featured.src = src
@@ -346,7 +351,7 @@ feature.onpointermove = e => {
     featured.style.translate = artX+'px '+artY+'px'
     if (featured === photo) return
   }
-  if (featured.matches("iframe") || (featured !== photo && artZoom > 1)) return
+  if (featured.matches("iframe") || artZoom > 1 || reducedArtMotion.matches) return
   const rect = feature.getBoundingClientRect()
   const x = Math.max(-.5, Math.min(.5, (e.clientX - rect.left) / rect.width - .5))
   const y = Math.max(-.5, Math.min(.5, (e.clientY - rect.top) / rect.height - .5))
@@ -354,8 +359,9 @@ feature.onpointermove = e => {
   featured.style.setProperty('--pitch', -6*y+'deg')
   featured.style.setProperty('--yaw', 8*x+'deg')
 }
-feature.onpointerleave = () => {
-  if (featured.matches("iframe") || (featured !== photo && artZoom > 1)) return
+feature.onpointerleave = resetTilt
+function resetTilt() {
+  if (featured.matches("iframe") || artZoom > 1) return
   if (featured !== photo) reflectCD(featured,0,0)
   featured.style.removeProperty('--pitch')
   featured.style.removeProperty('--yaw')

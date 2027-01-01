@@ -261,7 +261,7 @@ body {overflow-anchor:none}
   filter:drop-shadow(1px 4px 4px #0009);user-select:none;
 }
 #feature .cd {cursor:grab;filter:drop-shadow(2px 12px 14px #0008)}
-#feature .cd.zoomed {filter:none;transform:none;will-change:transform}
+#feature > .zoomed {filter:none;transform:none;will-change:transform;transition:none}
 #feature .cd.zoomed .disc::before,
 #feature .cd.zoomed .jewel::after {transition:none}
 .cd * {position:absolute;pointer-events:none}
