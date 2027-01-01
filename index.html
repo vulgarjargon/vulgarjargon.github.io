@@ -9,12 +9,11 @@
   <meta name="description" content="Art and tools by vulgarjargon.">
   <link rel="icon" href="assets/mark.svg">
   <link rel="preload" href="assets/reference.webp" as="image">
-  <link rel="stylesheet" href="style.css?v=chains-1">
+  <link rel="stylesheet" href="style.css?v=engraving-1">
   <script defer src="config.js"></script>
   <script defer src="art.js?v=checkered-room-1"></script>
   <script defer src="previews.js?v=checkered-room-1"></script>
-  <script defer src="chains.js?v=1"></script>
-  <script defer src="tools.js?v=chains-1"></script>
+  <script defer src="tools.js?v=engraving-1"></script>
   <script defer src="site.js?v=frames-1"></script>
   <script defer src="laser.js?v=mobile-nav-2"></script>
   <link rel="stylesheet" href="artifacts.css?v=burst">
@@ -27,7 +26,24 @@
     <symbol id="arrow" viewBox="0 0 32 32"><path d="M3 16h26m-11-11 11 11-11 11"/></symbol>
     <symbol id="up" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
     <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></symbol>
-    <symbol id="patreon" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M22.6 7.3C22.6 3.1 19.2 1 14.8 1 7.9 1 1.7 5.1 1.7 12.3c0 4.1 1.2 10.7 5.3 10.7 3.3 0 3.8-5.6 5.4-7.7 2.3-3.1 10.2-2.3 10.2-8Z"/></symbol>
+    <linearGradient id="engraved-steel" x2=".32" y2="1">
+      <stop stop-color="#373433"/>
+      <stop offset=".37" stop-color="#898582"/>
+      <stop offset=".58" stop-color="#565452"/>
+      <stop offset="1" stop-color="#b3aea7"/>
+    </linearGradient>
+    <filter id="engraved-edge" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".45 2.8" numOctaves="2" result="grain"/>
+      <feColorMatrix in="grain" type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".36"/></feComponentTransfer>
+      <feComposite in2="SourceGraphic" operator="in" result="brushing"/>
+      <feBlend in="SourceGraphic" in2="brushing" mode="soft-light" result="steel"/>
+      <feGaussianBlur in="SourceAlpha" stdDeviation=".42" result="soft"/>
+      <feOffset in="soft" dx=".18" dy=".55"/>
+      <feComposite in2="SourceAlpha" operator="arithmetic" k2="-1" k3="1" result="edge"/>
+      <feComposite in="edge" in2="steel" operator="over"/>
+    </filter>
+    <symbol id="patreon" viewBox="0 0 24 24"><path id="patreon-mark" fill="var(--mark-fill,currentColor)" stroke="none" d="M22.6 7.3C22.6 3.1 19.2 1 14.8 1 7.9 1 1.7 5.1 1.7 12.3c0 4.1 1.2 10.7 5.3 10.7 3.3 0 3.8-5.6 5.4-7.7 2.3-3.1 10.2-2.3 10.2-8Z"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
   </svg>
   <header>

@@ -184,7 +184,7 @@ function showTools(slug, ownerFiles=null) {
     wrap.className='member-preview'
     if(memberApps.has(t.id)) wrap.classList.add('member-app')
     wrap.append(img)
-    queueMicrotask(()=>{ if(wrap.isConnected) addChains(wrap) })
+    wrap.insertAdjacentHTML('beforeend', '<svg class="patreon-engraving" viewBox="0 0 24 24" aria-hidden="true"><use href="#patreon-mark" filter="url(#engraved-edge)"/></svg>')
     return wrap
   }
   tools.hidden=!!item
