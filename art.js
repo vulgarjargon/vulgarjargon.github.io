@@ -1,5 +1,6 @@
 // Instagram post ID, publication date and image description.
 const artworks = [
+  ["checkered-room",null,"Surreal figure in a checkered room with red wings and scattered playing cards"],
   ["DeZNtS2GIVa","2026-10-12","Red spiked figure with a glowing halo"],
   ["DcgYMZ2GOgr","2026-08-26","20K — Interactive deep zoom"],
   ["Dg2Pz62CZ4t","2026-12-12","An eye set inside a sculpted metal shield"],
