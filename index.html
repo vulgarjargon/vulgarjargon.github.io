@@ -9,7 +9,7 @@
   <meta name="description" content="Art and tools by vulgarjargon.">
   <link rel="icon" href="assets/mark.svg">
   <link rel="preload" href="assets/reference.webp" as="image">
-  <link rel="stylesheet" href="style.css?v=brushed-3">
+  <link rel="stylesheet" href="style.css?v=print-left">
   <script defer src="config.js"></script>
   <script defer src="art.js?v=zoom20k-3"></script>
   <script defer src="previews.js?v=zoom20k-3"></script>
@@ -44,6 +44,7 @@
   <main>
     <section id="feed" aria-label="Selected work" hidden></section>
     <section id="gallery" aria-label="Art" hidden>
+      <button id="print-art" type="button" aria-haspopup="dialog">I want to have this shit printed</button>
       <div id="feature">
         <img alt="">
         <div id="cd-player" role="group" aria-label="Track" hidden>
@@ -61,7 +62,6 @@
         </div>
       </div>
       <div class="rail">
-        <button id="print-art" type="button" aria-haspopup="dialog">I want to have this shit printed</button>
         <div id="upcoming"></div>
       </div>
     </section>

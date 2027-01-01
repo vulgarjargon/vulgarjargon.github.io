@@ -200,8 +200,8 @@ body {overflow-anchor:none}
 #gallery {
   --room:calc(100dvh - var(--head) - 24px);
   display:grid;
-  grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);
-  gap:3cqw;
+  grid-template-columns:17% minmax(0,1.5fr) minmax(0,1fr);
+  gap:2%;
   align-items:center;
   width:min(92%,calc(var(--room) * 1.72));
   margin:0 auto 24px;
@@ -225,11 +225,14 @@ body {overflow-anchor:none}
     transition:transform .28s ease-out;
   }
 }
-#print-art, #print-request button[type=submit] {
+#print-request button[type=submit] {
   background:#201d1a;color:#faf8ee;border-radius:24px;padding:11px 18px;font-weight:600;
 }
-#print-art {margin:0 auto 14px;font-size:clamp(12px,1.1cqw,16px);position:relative;z-index:5}
-#print-art:hover, #print-request button[type=submit]:hover {background:var(--ink);opacity:1}
+#print-art {
+  color:#df1008;font:700 min(3.9cqw,calc(var(--room) * .074))/.94 Helvetica,Arial,sans-serif;
+  letter-spacing:-.055em;text-align:left;position:relative;z-index:5;
+}
+#print-request button[type=submit]:hover {background:var(--ink);opacity:1}
 #print-request {background:#d9d6c9;color:#201d1a;border-color:#201d1a;padding:28px}
 #print-request .icon {position:absolute;top:9px;right:9px;font-size:26px}
 #print-request p {color:#49453f;font-size:14px}
@@ -330,7 +333,9 @@ body {overflow-anchor:none}
 #upcoming button[aria-current] {outline:1px solid #ff2020;outline-offset:2px}
 #upcoming button:hover {opacity:1;filter:brightness(1.16)}
 @media(max-width:740px) and (orientation:portrait) {
-  #gallery {grid-template-columns:100%;gap:18px}
+  #gallery {grid-template-columns:27% minmax(0,1fr);gap:18px 3%}
+  #print-art {font-size:6cqw}
+  .rail {grid-column:1/-1}
   #feature {height:min(115cqw,54dvh)}
   #upcoming {grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
 }
