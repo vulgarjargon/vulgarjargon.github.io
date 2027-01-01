@@ -14,7 +14,7 @@
   <script defer src="art.js?v=zoom20k-3"></script>
   <script defer src="previews.js?v=zoom20k-3"></script>
   <script defer src="tools.js?v=tool-rim-1"></script>
-  <script defer src="site.js?v=print-1"></script>
+  <script defer src="site.js?v=print-2"></script>
   <script defer src="laser.js?v=mobile-nav-2"></script>
   <link rel="stylesheet" href="artifacts.css?v=burst">
   <script type="module" src="artifacts.js?v=burst"></script>
@@ -110,6 +110,7 @@
     <button type="button" class="icon" aria-label="Close">×</button>
     <h2 id="print-title">Print request</h2>
     <p id="print-work"></p>
+    <p id="print-sent" role="status" hidden>Request sent. Thanks! I’ll reply using your handle.</p>
     <form>
       <fieldset>
         <legend>Print on</legend>
@@ -119,8 +120,8 @@
       <label>Your handle
         <input name="handle" type="text" placeholder="@yourname on Instagram" required pattern=".*\S.*" maxlength="100" autocapitalize="none" spellcheck="false">
       </label>
-      <p>Send the draft in your email app to complete your request.</p>
-      <button type="submit">Open email draft ↗</button>
+      <p id="print-status" role="status">Include the platform so I can reply to you.</p>
+      <button type="submit">Send request</button>
     </form>
   </dialog>
   <dialog id="message" aria-labelledby="heading">

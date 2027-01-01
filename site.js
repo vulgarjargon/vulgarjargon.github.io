@@ -26,20 +26,44 @@ function patreon(){
 $('login').onclick=()=>patreon()
 const gallery = $('gallery')
 const printRequest = $('print-request')
+const printForm = printRequest.querySelector('form')
+const printStatus = $('print-status')
+const printHint = printStatus.textContent
+const printButton = printForm.querySelector('[type=submit]')
 $('print-art').onclick = () => {
+  printForm.hidden = false
+  $('print-sent').hidden = true
+  printStatus.textContent = printHint
   $('print-work').textContent = artworks[activeArt][2]
   printRequest.showModal()
 }
 printRequest.querySelector('.icon').onclick = () => printRequest.close()
-printRequest.querySelector('form').onsubmit = event => {
+printForm.onsubmit = async event => {
   event.preventDefault()
-  const data = new FormData(event.currentTarget)
-  const [id,,description] = artworks[activeArt]
-  const subject = 'Print request — ' + data.get('product')
-  const body = [description, 'https://vulgarjargon.github.io/#art/' + id,
-    'Print on: ' + data.get('product'), 'Handle: ' + data.get('handle').trim()].join('\r\n')
-  location.href = document.querySelector('#contacts .email').href +
-    '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body)
+  if (printButton.disabled) return
+  const data = new URLSearchParams(new FormData(printForm))
+  data.set('artwork', artworks[activeArt][0])
+  printButton.disabled = true
+  $('print-art').disabled = true
+  for (const input of printForm.querySelectorAll('input')) input.disabled = true
+  printStatus.textContent = 'Sending…'
+  try {
+    const endpoint = authOrigin || 'https://vulgarjargon-members.vulgarjargon.workers.dev'
+    const response = await fetch(endpoint + '/print-request', {
+      method:'POST', body:data, credentials:'omit', signal:AbortSignal.timeout(15000)
+    })
+    if (response.status !== 201) throw response
+    printForm.hidden = true
+    $('print-sent').hidden = false
+    printForm.reset()
+  } catch (error) {
+    printStatus.textContent = error.status === 429
+      ? 'Too many requests. Try again in a minute.'
+      : 'Couldn’t confirm delivery. Please try again.'
+  } finally {
+    $('print-art').disabled = printButton.disabled = false
+    for (const input of printForm.querySelectorAll('input')) input.disabled = false
+  }
 }
 // Shuffle once per page load so gallery navigation keeps the same order.
 for (let i = artworks.length - 1; i > 0; i--) {
