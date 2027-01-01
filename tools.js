@@ -3,7 +3,7 @@ const toolCatalog = [
   {
     id:'veyruna', name:'Veyruna Calligraphy',
     description:'A display font for a fictional alphabet of 30 letters.',
-    actions:[],
+    actions:[['Download font · TTF (ZIP)','Veyruna-Calligraphy.zip','public']],
     notes:[['How to type','Type A–Z for the first 26 letters and 1–4 for the last four. Uppercase and lowercase keys produce the same shapes.']]
   },
   {
@@ -221,7 +221,10 @@ function showTools(slug, ownerFiles=null) {
       tier.textContent='Full Acess'
       link.append(tier)
     }
-    if(item.id==='dm3') {
+    if(item.id==='veyruna') {
+      link.href=base+key
+      link.download=key
+    } else if(item.id==='dm3') {
       link.href=base+key
       link.target='_blank'
       link.rel='noopener'
