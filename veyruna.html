@@ -13,67 +13,68 @@
 body { margin: 0; overflow: hidden; background: white }
 main {
   height: 100dvh;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(175deg,#fdfdfd 25%,#dadadc 85%,#fff);
+  perspective: 90vw;
   position: relative;
-  isolation: isolate;
+  user-select: none;
+  overflow: hidden;
 }
-main::before, main::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
+.wall, .plane { position: absolute; pointer-events: none }
+.wall {
+  width: 1000vw;
+  height: 100%;
+  background:
+    linear-gradient(#b9bcc24a, transparent 9%, transparent 88%, #a4a8b140),
+    repeating-linear-gradient(to right, #a9aab12b 0 1px, transparent 2px 100vw),
+    linear-gradient(90deg,#fdfdfd,#e6e7ea 22%,#fafafa 65%);
 }
-main::before {
-  background: linear-gradient(90deg,#ebebed,#cacacc 10%,white 30%,white 70%,#dddde0 90%,#fafafa);
-  clip-path: polygon(0 0,100% 0,100% 100%,90% 85%,10% 85%,0 100%);
+.left { left: 0; transform-origin: left; transform: rotateY(90deg) }
+.right { right: 0; transform-origin: right; transform: rotateY(-90deg);
+  background-image:
+    linear-gradient(#b9bcc24a, transparent 9%, transparent 88%, #a4a8b140),
+    repeating-linear-gradient(to left, #a9aab12b 0 1px, transparent 2px 100vw),
+    linear-gradient(270deg,#fff,#e9eaed 22%,#fafafa 65%);
 }
+.plane {
+  width: 100%;
+  height: 1000vw;
+  background:
+    linear-gradient(90deg,#acafb635,transparent 8% 92%,#acafb635),
+    repeating-linear-gradient(#999da520 0 1px,transparent 2px 100vw),
+    linear-gradient(90deg,#f0f1f3,white 48%,#eff0f2);
+}
+.floor { bottom: 0; transform-origin: bottom; transform: rotateX(90deg) }
+.ceiling {
+  top: 0; transform-origin: top; transform: rotateX(-90deg);
+  background-color: #e1e2e5;
+  background-blend-mode: multiply;
+}
+.ceiling::before, .ceiling::after {
+  content: ""; position: absolute; height: 100%; width: 3%;
+  background: white; box-shadow: 0 0 5vw 2vw white;
+}
+.ceiling::before { left: 13% }
+.ceiling::after { right: 13% }
 main::after {
-  background: linear-gradient(#dedee0,#f8f8fa 80%,#bababc 85%,#e1e1e3 86%,#fff);
-  clip-path: polygon(0 100%,10% 85%,90% 85%,100% 100%);
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 35% 35%, white 17%, #ffffffb0 33%, transparent 86%);
 }
-section {
+.message {
   position: absolute;
-  inset: 8% 10% 15%;
-  background: radial-gradient(ellipse at 40% 32%,white 35%,#f6f6f7 72%,#e5e5e7);
-  box-shadow: inset 0 -12px 32px -22px #65656a;
-  display: grid;
-  place-items: center;
-  container-type: size;
+  white-space: nowrap;
+  font: 1em/1 Veyruna;
+  transform: translateY(-50%);
+  text-shadow: .015em .025em .025em #20223536;
 }
-div {
-  display: grid;
-  grid-template-columns: repeat(6,1fr);
-  width: min(91cqw,130cqh);
-  height: min(90cqh,80cqw);
-  place-items: center;
-  font: min(12cqw,15cqh)/1 Veyruna;
-  opacity: 0;
-}
-span {
-  text-shadow: .008em .012em var(--edge), .016em .024em var(--edge),
-    .024em .036em var(--edge), .043em .065em .035em #19141d38,
-    .08em .12em .09em #19141d29;
-}
-@media (max-aspect-ratio: 1/1) {
-  div {
-    grid-template-columns: repeat(5,1fr);
-    height: min(92cqh,145cqw);
-    width: 95cqw;
-    font-size: min(16cqw,13cqh);
-  }
-}
-@media (max-aspect-ratio: 2/3) {
-  div { grid-template-columns: repeat(3,1fr); height: 94cqh; font-size: min(23cqw,8cqh) }
-}
-@media (min-aspect-ratio: 2/1) {
-  div { grid-template-columns: repeat(10,1fr); width: 94cqw; font-size: min(8cqw,24cqh) }
-}
+span { display: inline-block }
 </style>
-<script defer src="veyruna.js"></script>
+<script defer src="veyruna.js?v=tunnel"></script>
 </head>
 <body>
-<main><section aria-label="Veyruna Calligraphy"><div role="img" aria-label="The thirty letters of the Veyruna alphabet in random colors"></div></section></main>
+<main role="img" aria-label="Colorful messages appear along the white walls of a tunnel in Veyruna Calligraphy">
+  <div class="plane ceiling"></div>
+  <div class="plane floor"></div>
+  <div class="wall left"></div>
+  <div class="wall right"></div>
+</main>
 </body>
 </html>
