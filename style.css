@@ -408,6 +408,11 @@ body {overflow-anchor:none}
   z-index:1;pointer-events:none;transform:rotate(24deg);filter:drop-shadow(1px 4px 2px #000d);
 }
 .member-preview::after {transform:rotate(-24deg)}
+.chains {
+  position:absolute;width:126%;height:100%;top:0;left:-13%;z-index:1;
+  pointer-events:none;filter:drop-shadow(1px 4px 2px #000d);
+}
+.has-chains::before,.has-chains::after,.paid-preview .member-app .chains {display:none}
 .paid-preview .member-app::before,.paid-preview .member-app::after {display:none}
 .paid-preview .member-app .sample-art:not(.loading) {filter:none}
 .tool-frame .sample-art {border-radius:4px}

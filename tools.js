@@ -184,6 +184,7 @@ function showTools(slug, ownerFiles=null) {
     wrap.className='member-preview'
     if(memberApps.has(t.id)) wrap.classList.add('member-app')
     wrap.append(img)
+    queueMicrotask(()=>{ if(wrap.isConnected) addChains(wrap) })
     return wrap
   }
   tools.hidden=!!item
