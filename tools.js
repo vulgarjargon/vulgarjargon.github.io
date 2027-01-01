@@ -111,6 +111,30 @@ if(typeof authOrigin!=='undefined' && authOrigin) {
       sessionStorage.setItem('vj-check','1')
   },true)
 }
+function toolFrame(card) {
+  const frame=document.createElement('div')
+  frame.className='tool-frame'
+  const rim=document.createElement('div')
+  rim.className='tool-rim'
+  frame.append(rim)
+  card.append(frame)
+  // Measure the stationary link so the moving edges can't feed back into the tilt.
+  const motion=matchMedia('(prefers-reduced-motion: no-preference)')
+  card.onpointermove=e=>{
+    if(e.pointerType==='touch' || !motion.matches) return
+    const rect=card.getBoundingClientRect()
+    const x=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width))
+    const y=Math.max(0,Math.min(1,(e.clientY-rect.top)/rect.height))
+    frame.style.setProperty('--light-x',x)
+    frame.style.setProperty('--light-y',y)
+  }
+  card.onpointerleave=card.onpointercancel=card.onclick=()=>{
+    frame.style.removeProperty('--light-x')
+    frame.style.removeProperty('--light-y')
+  }
+  return frame
+}
+
 function showTools(slug, ownerFiles=null) {
   if(!slug && typeof authOrigin!=='undefined' && authOrigin &&
     !sessionStorage.getItem('vj-checked') && !document.documentElement.classList.contains('paid-preview')){
@@ -173,7 +197,7 @@ function showTools(slug, ownerFiles=null) {
       const name=document.createElement('h2'), description=document.createElement('p')
       name.textContent=t.name
       description.textContent=t.description
-      card.append(preview(t),name,description)
+      toolFrame(card).append(preview(t),name,description)
       tools.append(card)
     }
     if(history.state?.toolsY) window.scrollTo(0,history.state.toolsY)
